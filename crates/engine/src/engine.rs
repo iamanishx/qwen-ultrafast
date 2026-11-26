@@ -20,7 +20,6 @@ pub const TOPK: usize = 64;
 /// GEMM launches a step may make (each takes one work counter).
 const CLAIMS: usize = 4096;
 const GDN_SMEM: u32 = 104 * 1024;
-const ATTN_SMEM: u32 = 84 * 1024;
 
 fn fbuf(rows: usize, dim: usize) -> Result<DevBuf> {
     DevBuf::zeroed(rows * dim * 4)
@@ -44,9 +43,11 @@ struct Stream {
     part: u64,
 }
 
+/// KV cache of a full-attention layer: keys `[kv heads][position][dim]`, values transposed
+/// `[kv heads][dim][position]`, both bf16.
 struct AttnState {
     k: DevBuf,
-    v: DevBuf,
+    vt: DevBuf,
 }
 
 enum LayerState {
@@ -66,6 +67,10 @@ pub struct Engine {
     ids2: DevBuf,
     x: DevBuf,
     aproj: DevBuf,
+    /// Attention temporaries: query fragments, scores and probability fragments.
+    qfrag: DevBuf,
+    scores: DevBuf,
+    pfrag: DevBuf,
     frag_x: DevBuf,
     part_x: DevBuf,
     frag_mix: DevBuf,
@@ -94,6 +99,8 @@ pub struct Engine {
 
 impl Engine {
     pub fn new(dev: Device, k: Kernels, model: Model, max_ctx: usize) -> Result<Self> {
+        // The attention kernels address the cache in 32-position chunks.
+        let max_ctx = max_ctx.next_multiple_of(32);
         let c = &model.cfg;
         let h = c.hidden_size;
         let attn_ld = c.num_attention_heads * 2 * c.head_dim + 2 * c.num_key_value_heads * c.head_dim;
@@ -113,12 +120,12 @@ impl Engine {
                     upd: [DevBuf::zeroed(upd_bytes)?, DevBuf::zeroed(upd_bytes)?],
                 }),
                 Mixer::Attn { .. } => {
-                    LayerState::Attn(AttnState { k: DevBuf::zeroed(kv_bytes)?, v: DevBuf::zeroed(kv_bytes)? })
+                    LayerState::Attn(AttnState { k: DevBuf::zeroed(kv_bytes)?, vt: DevBuf::zeroed(kv_bytes)? })
                 }
             });
         }
         let mtp_state = match model.mtp {
-            Some(_) => Some(AttnState { k: DevBuf::zeroed(kv_bytes)?, v: DevBuf::zeroed(kv_bytes)? }),
+            Some(_) => Some(AttnState { k: DevBuf::zeroed(kv_bytes)?, vt: DevBuf::zeroed(kv_bytes)? }),
             None => None,
         };
         Ok(Self {
@@ -129,6 +136,9 @@ impl Engine {
             ids2: DevBuf::zeroed(ROWS * 4)?,
             x: fbuf(ROWS, h)?,
             aproj: fbuf(ROWS, attn_ld)?,
+            qfrag: DevBuf::zeroed(c.num_attention_heads * c.head_dim * MAXB * 2)?,
+            scores: fbuf(c.num_attention_heads * MAXB, max_ctx)?,
+            pfrag: DevBuf::zeroed(c.num_attention_heads * max_ctx * MAXB * 2)?,
             frag_x: DevBuf::zeroed(h * 16)?,
             part_x: fbuf(h / 16, MAXB)?,
             frag_m: DevBuf::zeroed(h * 16)?,
@@ -163,7 +173,8 @@ impl Engine {
         self.model.mtp.is_some()
     }
 
-    /// Forgets the sequence. KV caches need no clearing: only written positions are read.
+    /// Forgets the sequence. KV caches need no clearing: positions that were not written by
+    /// the current sequence get zero attention weight.
     pub fn reset(&mut self) -> Result<()> {
         for st in &self.states {
             if let LayerState::Gdn(g) = st {
@@ -234,43 +245,72 @@ impl Engine {
         let eps = c.rms_norm_eps as f32;
         let (nh, nkv) = (c.num_attention_heads, c.num_key_value_heads);
         self.proj_in(w_in, s, self.aproj.ptr())?;
-        let grid = (nkv as u32, nb as u32);
-        self.k.attn_kv_write.launch(
-            grid,
+        let g = nh / nkv;
+        let t = pos0 + nb;
+        let (ld, ctx) = (Arg::I(w_in.n as i32), Arg::I(self.max_ctx as i32));
+        self.k.attn_prep.launch(
+            (nkv as u32, nb as u32),
             256,
             0,
             &[
                 Arg::P(self.aproj.ptr()),
                 Arg::P(st.k.ptr()),
-                Arg::P(st.v.ptr()),
+                Arg::P(st.vt.ptr()),
+                Arg::P(self.qfrag.ptr()),
                 Arg::P(knorm1.ptr()),
+                Arg::P(qnorm1.ptr()),
                 Arg::P(self.model.inv_freq.ptr()),
                 Arg::I(pos0 as i32),
-                Arg::I(w_in.n as i32),
+                ld,
                 Arg::I(nh as i32),
                 Arg::I(nkv as i32),
-                Arg::I(self.max_ctx as i32),
+                ctx,
                 Arg::F(eps),
             ],
         )?;
-        self.k.attn_step.launch(
-            grid,
+        self.k.attn_scores.launch(
+            (nkv as u32, t.div_ceil(512) as u32),
             1024,
-            ATTN_SMEM,
+            0,
             &[
-                Arg::P(self.aproj.ptr()),
                 Arg::P(st.k.ptr()),
-                Arg::P(st.v.ptr()),
-                Arg::P(qnorm1.ptr()),
-                Arg::P(self.model.inv_freq.ptr()),
-                Arg::P(self.frag_mix.ptr()),
+                Arg::P(self.qfrag.ptr()),
+                Arg::P(self.scores.ptr()),
+                Arg::I(t as i32),
+                ctx,
+                Arg::I(g as i32),
+                Arg::F(1.0 / (c.head_dim as f32).sqrt()),
+            ],
+        )?;
+        self.k.attn_soft.launch(
+            (nh as u32, MAXB as u32),
+            1024,
+            0,
+            &[
+                Arg::P(self.scores.ptr()),
+                Arg::P(self.pfrag.ptr()),
                 Arg::I(pos0 as i32),
                 Arg::I(t0 as i32),
-                Arg::I(w_in.n as i32),
+                Arg::I(nb as i32),
+                Arg::I(t as i32),
+                ctx,
+                Arg::I(g as i32),
+            ],
+        )?;
+        self.k.attn_mix.launch(
+            (nkv as u32, (c.head_dim / 16) as u32),
+            1024,
+            (g * 16 * 1024) as u32,
+            &[
+                Arg::P(st.vt.ptr()),
+                Arg::P(self.pfrag.ptr()),
+                Arg::P(self.aproj.ptr()),
+                Arg::P(self.frag_mix.ptr()),
+                Arg::I(t as i32),
+                ctx,
+                ld,
                 Arg::I(nh as i32),
                 Arg::I(nkv as i32),
-                Arg::I(self.max_ctx as i32),
-                Arg::F(eps),
             ],
         )?;
         self.proj_out(w_out, self.frag_mix.ptr(), s, layer.post_norm1.ptr())

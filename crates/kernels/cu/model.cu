@@ -248,10 +248,37 @@ extern "C" __global__ void gdn_step(const float* __restrict__ proj, const float*
 // Full attention
 // ---------------------------------------------------------------------------------------
 //
+// Attention over the cache is two more skinny GEMMs on tensor cores, with the cache playing
+// the role of the weights and the step's rows that of the activations:
+//
+//   attn_prep    writes the rows' keys and values into the cache and lays the normalised,
+//                rotated queries out as mma B fragments
+//   attn_scores  scores[q][t] = Q K^T        (16 positions x 32 dims per load pair)
+//   attn_soft    causal softmax per query; the probabilities become B fragments (bf16, as
+//                in the reference implementation)
+//   attn_mix     out[q][d] = P V             (V is cached transposed, [dim][position], so
+//                that a warp streams 16 dims x 32 positions), gated and written in
+//                fragment layout for the output projection
+//
+// Every position is read once per kv head for all rows and query heads of the group.
+//
 // proj row layout: for each of the nh query heads [query(256) | gate(256)], then k for each
 // kv head, then v for each kv head. Head dim is 256; RoPE rotates the first 64 dims.
 #define HD 256
 #define ROT 32
+#define MAXG 8          // query heads per kv head
+#define QCH (HD / 32)   // 32-dim chunks of a head
+
+__device__ __forceinline__ void mma_bf16(float& c0, float& c1, float& c2, float& c3,
+                                         u32 a0, u32 a1, u32 a2, u32 a3, u32 b0, u32 b1) {
+    float d0, d1, d2, d3;
+    asm volatile(
+        "mma.sync.aligned.m16n8k16.row.col.f32.bf16.bf16.f32 "
+        "{%0,%1,%2,%3}, {%4,%5,%6,%7}, {%8,%9}, {%10,%11,%12,%13};\n"
+        : "=f"(d0), "=f"(d1), "=f"(d2), "=f"(d3)
+        : "r"(a0), "r"(a1), "r"(a2), "r"(a3), "r"(b0), "r"(b1), "f"(c0), "f"(c1), "f"(c2), "f"(c3));
+    c0 = d0; c1 = d1; c2 = d2; c3 = d3;
+}
 
 __device__ __forceinline__ float rope_apply(const float* v, int d, float pos, const float* __restrict__ inv_freq) {
     if (d >= 2 * ROT) return v[d];
@@ -261,167 +288,169 @@ __device__ __forceinline__ float rope_apply(const float* v, int d, float pos, co
     return d < ROT ? v[d] * c - v[d + ROT] * s : v[d] * c + v[d - ROT] * s;
 }
 
-// Writes this step's keys and values into the cache. grid (kv heads, rows), 256 threads.
-extern "C" __global__ void attn_kv_write(const float* __restrict__ proj, u16* __restrict__ Kc,
-                                         u16* __restrict__ Vc, const float* __restrict__ knorm1,
-                                         const float* __restrict__ inv_freq, int pos0, int ldp,
-                                         int nh, int nkv, int max_ctx, float eps) {
-    __shared__ float tmp[HD];
-    __shared__ float scratch[32];
+// grid (kv heads, rows), 256 threads (one per head dim).
+//   Kc    [nkv][max_ctx][HD] bf16
+//   Vt    [nkv][HD][max_ctx] bf16
+//   qfrag [nkv][G][QCH][MAXB][32] bf16
+extern "C" __global__ void attn_prep(const float* __restrict__ proj, u16* __restrict__ Kc,
+                                     u16* __restrict__ Vt, u16* __restrict__ qfrag,
+                                     const float* __restrict__ knorm1, const float* __restrict__ qnorm1,
+                                     const float* __restrict__ inv_freq, int pos0, int ldp, int nh, int nkv,
+                                     int max_ctx, float eps) {
+    __shared__ float tmp[MAXG + 1][HD];
+    __shared__ float wred[MAXG + 1][8];
     const int kh = blockIdx.x, i = blockIdx.y, d = threadIdx.x;
-    const int pos = pos0 + i;
-    if (pos >= max_ctx) return;
-    const float* p = proj + (size_t)i * ldp + nh * 2 * HD;
-    const float k = p[kh * HD + d];
-    const float v = p[nkv * HD + kh * HD + d];
-    const float ss = block_sum(k * k, scratch);
-    tmp[d] = k * rsqrtf(ss / (float)HD + eps) * knorm1[d];
-    __syncthreads();
-    const size_t at = ((size_t)kh * max_ctx + pos) * HD + d;
-    Kc[at] = f2bf(rope_apply(tmp, d, (float)pos, inv_freq));
-    Vc[at] = f2bf(v);
-}
-
-// Attention for one (kv head, row): all query heads of the group share a pass over K and V.
-// grid (kv heads, rows), 1024 threads. Positions [t0, pos0 + row] are attended, 1024 per
-// pass with a running (online) softmax. Output goes to a fragment-layout buffer.
-#define MAXG 8
-#define APASS 1024
-extern "C" __global__ void attn_step(const float* __restrict__ proj, const u16* __restrict__ Kc,
-                                     const u16* __restrict__ Vc, const float* __restrict__ qnorm1,
-                                     const float* __restrict__ inv_freq, u16* __restrict__ out,
-                                     int pos0, int t0, int ldp, int nh, int nkv, int max_ctx, float eps) {
-    extern __shared__ __align__(16) unsigned char smem_raw[];
-    float* qsm = (float*)smem_raw;                 // [MAXG][HD] normalised, rotated queries
-    float* sc = qsm + MAXG * HD;                   // [MAXG][APASS] weights of the current pass
-    float* red = sc + MAXG * APASS;                // [32 warps][HD] partial outputs of one head
-    float* wred = red + 32 * HD;                   // [MAXG][32]
-    float* tmp = wred + MAXG * 32;                 // [MAXG][HD]
-
-    const int kh = blockIdx.x, i = blockIdx.y, tid = threadIdx.x;
-    const int warp = tid >> 5, lane = tid & 31;
+    const int warp = d >> 5, lane = d & 31;
     const int G = nh / nkv;
     const int pos = pos0 + i;
-    const int T = pos + 1;
     const float* p = proj + (size_t)i * ldp;
+    float x[MAXG + 1];
+    for (int g = 0; g < G; ++g) x[g] = p[(kh * G + g) * 2 * HD + d];
+    x[G] = p[nh * 2 * HD + kh * HD + d];
+    const float v = p[nh * 2 * HD + nkv * HD + kh * HD + d];
+    for (int g = 0; g <= G; ++g) {
+        const float s = warp_sum(x[g] * x[g]);
+        if (lane == 0) wred[g][warp] = s;
+    }
+    __syncthreads();
+    for (int g = 0; g <= G; ++g) {
+        float s = 0.0f;
+        for (int w = 0; w < 8; ++w) s += wred[g][w];
+        tmp[g][d] = x[g] * rsqrtf(s / (float)HD + eps) * (g < G ? qnorm1[d] : knorm1[d]);
+    }
+    __syncthreads();
+    u16* qf = qfrag + (size_t)kh * G * QCH * MAXB * 32;
+    for (int g = 0; g < G; ++g)
+        qf[((g * QCH + (d >> 5)) * MAXB + i) * 32 + (d & 31)] = f2bf(rope_apply(tmp[g], d, (float)pos, inv_freq));
+    if (pos < max_ctx) {
+        Kc[((size_t)kh * max_ctx + pos) * HD + d] = f2bf(rope_apply(tmp[G], d, (float)pos, inv_freq));
+        Vt[((size_t)kh * HD + d) * max_ctx + pos] = f2bf(v);
+    }
+}
 
-    // Queries: norm over the head, then RoPE. Threads 0..255 own one dim of every head.
-    float q[MAXG];
-    if (tid < HD) {
-        for (int g = 0; g < G; ++g) q[g] = p[(kh * G + g) * 2 * HD + tid];
-        for (int g = 0; g < G; ++g) {
-            const float s = warp_sum(q[g] * q[g]);
-            if (lane == 0) wred[g * 32 + warp] = s;
+// grid (kv heads, ceil(T / 512)), 1024 threads: a warp scores 16 positions against every
+// query of the group.  scores [nkv * G][MAXB][max_ctx] f32, already scaled.
+extern "C" __global__ void attn_scores(const uint4* __restrict__ Kc, const uint4* __restrict__ qfrag,
+                                       float* __restrict__ scores, int T, int max_ctx, int G, float scaling) {
+    __shared__ __align__(16) uint4 qs[MAXG * QCH * 32];
+    const int kh = blockIdx.x, tid = threadIdx.x, warp = tid >> 5, lane = tid & 31;
+    const uint4* qf = qfrag + (size_t)kh * G * QCH * 32;
+    for (int i = tid; i < G * QCH * 32; i += blockDim.x) qs[i] = qf[i];
+    __syncthreads();
+    const int p0 = (blockIdx.y * 32 + warp) * 16;
+    if (p0 >= T) return;
+    const int g = lane >> 2, t4 = lane & 3, m0 = t4 * 2;
+    const uint4* klo = Kc + ((size_t)kh * max_ctx + p0 + g) * (HD / 8) + t4;
+    const uint4* khi = klo + 8 * (HD / 8);
+    // A 1024-thread block leaves 64 registers per thread: keep one accumulator set per query
+    // and stream the key chunks two at a time.
+    float acc[MAXG][4];
+    for (int q = 0; q < G; ++q) acc[q][0] = acc[q][1] = acc[q][2] = acc[q][3] = 0.0f;
+    for (int c = 0; c < QCH; c += 2) {
+        const uint4 l0 = klo[4 * c], h0 = khi[4 * c];
+        const uint4 l1 = klo[4 * c + 4], h1 = khi[4 * c + 4];
+        for (int q = 0; q < G; ++q) {
+            const uint4 x0 = qs[(q * QCH + c) * 32 + lane];
+            const uint4 x1 = qs[(q * QCH + c + 1) * 32 + lane];
+            mma_bf16(acc[q][0], acc[q][1], acc[q][2], acc[q][3], l0.x, h0.x, l0.y, h0.y, x0.x, x0.y);
+            mma_bf16(acc[q][0], acc[q][1], acc[q][2], acc[q][3], l0.z, h0.z, l0.w, h0.w, x0.z, x0.w);
+            mma_bf16(acc[q][0], acc[q][1], acc[q][2], acc[q][3], l1.x, h1.x, l1.y, h1.y, x1.x, x1.y);
+            mma_bf16(acc[q][0], acc[q][1], acc[q][2], acc[q][3], l1.z, h1.z, l1.w, h1.w, x1.z, x1.w);
         }
     }
+    for (int q = 0; q < G; ++q) {
+        float* s0 = scores + ((size_t)(kh * G + q) * MAXB + m0) * max_ctx + p0 + g;
+        float* s1 = s0 + max_ctx;
+        s0[0] = acc[q][0] * scaling;
+        s1[0] = acc[q][1] * scaling;
+        s0[8] = acc[q][2] * scaling;
+        s1[8] = acc[q][3] * scaling;
+    }
+}
+
+// grid (kv heads * G, MAXB rows), 1024 threads: causal softmax of one query over positions
+// [t0, pos0 + row], written as bf16 probabilities for the positions [0, 32 * ceil(T / 32)).
+//   pfrag [nkv][G][max_ctx / 32][MAXB][32] bf16
+extern "C" __global__ void attn_soft(const float* __restrict__ scores, u16* __restrict__ pfrag, int pos0,
+                                     int t0, int nb, int T, int max_ctx, int G) {
+    __shared__ float scratch[32];
+    const int q = blockIdx.x, m = blockIdx.y, tid = threadIdx.x, lane = tid & 31, warp = tid >> 5;
+    const int kh = q / G, g = q % G;
+    const int end = m < nb ? pos0 + m + 1 : 0;
+    const int span = ((T + 31) >> 5) << 5;
+    const float* s = scores + ((size_t)q * MAXB + m) * max_ctx;
+    u16* pf = pfrag + (((size_t)kh * G + g) * (max_ctx >> 5)) * MAXB * 32 + m * 32;
+
+    float mx = -INFINITY;
+    for (int t = t0 + tid; t < end; t += blockDim.x) mx = fmaxf(mx, s[t]);
+    mx = warp_max(mx);
+    if (lane == 0) scratch[warp] = mx;
     __syncthreads();
-    if (tid < HD) {
-        const float w1 = qnorm1[tid];
-        for (int g = 0; g < G; ++g) {
-            float s = 0.0f;
-            for (int w = 0; w < 8; ++w) s += wred[g * 32 + w];
-            tmp[g * HD + tid] = q[g] * rsqrtf(s / (float)HD + eps) * w1;
+    mx = scratch[0];
+    for (int w = 1; w < 32; ++w) mx = fmaxf(mx, scratch[w]);
+    __syncthreads();
+    float sum = 0.0f;
+    for (int t = t0 + tid; t < end; t += blockDim.x) sum += __expf(s[t] - mx);
+    sum = block_sum(sum, scratch);
+    const float inv = 1.0f / sum;
+    for (int t = tid; t < span; t += blockDim.x) {
+        const float pr = (t >= t0 && t < end) ? __expf(s[t] - mx) * inv : 0.0f;
+        pf[(size_t)(t >> 5) * MAXB * 32 + (t & 31)] = f2bf(pr);
+    }
+}
+
+// grid (kv heads, HD / 16), 1024 threads: a block owns 16 output dims of every head of the
+// group; its warps take one 32-position chunk each per window of 1024 positions.
+extern "C" __global__ void attn_mix(const uint4* __restrict__ Vt, const uint4* __restrict__ pfrag,
+                                    const float* __restrict__ proj, u16* __restrict__ out, int T,
+                                    int max_ctx, int ldp, int nh, int nkv) {
+    extern __shared__ __align__(16) unsigned char smem_raw[];
+    uint4* ws = (uint4*)smem_raw;            // [G][32 chunks][32 lanes]; later [1024][G][4] f32
+    const int kh = blockIdx.x, d0 = blockIdx.y * 16;
+    const int tid = threadIdx.x, warp = tid >> 5, lane = tid & 31;
+    const int G = nh / nkv;
+    const int g = lane >> 2, t4 = lane & 3, m0 = t4 * 2;
+    const int nch = (T + 31) >> 5, nwin = (nch + 31) >> 5;
+    const int cap = max_ctx >> 5;
+    const uint4* pf = pfrag + (size_t)kh * G * cap * 32;
+    const uint4* vlo = Vt + ((size_t)kh * HD + d0 + g) * (max_ctx >> 3) + t4;
+    const uint4* vhi = vlo + (size_t)8 * (max_ctx >> 3);
+    float acc[MAXG][4];
+    for (int q = 0; q < G; ++q) acc[q][0] = acc[q][1] = acc[q][2] = acc[q][3] = 0.0f;
+
+    for (int w = 0; w < nwin; ++w) {
+        for (int i = tid; i < G * 1024; i += blockDim.x) {
+            const int q = i >> 10, r = i & 1023;
+            ws[i] = pf[((size_t)q * cap + w * 32) * 32 + r];
         }
-    }
-    __syncthreads();
-    if (tid < HD)
-        for (int g = 0; g < G; ++g) qsm[g * HD + tid] = rope_apply(tmp + g * HD, tid, (float)pos, inv_freq);
-    __syncthreads();
-
-    const uint4* Kh = (const uint4*)(Kc + (size_t)kh * max_ctx * HD);
-    const uint4* Vh = (const uint4*)(Vc + (size_t)kh * max_ctx * HD);
-    const float scaling = rsqrtf((float)HD);
-    float run_max[MAXG], denom[MAXG], acc[MAXG];
-    for (int g = 0; g < G; ++g) {
-        run_max[g] = -INFINITY;
-        denom[g] = 0.0f;
-        acc[g] = 0.0f;
-    }
-
-    for (int base = t0; base < T; base += APASS) {
-        // Scores: one position per thread.
-        const int t = base + tid;
-        float s[MAXG];
-        for (int g = 0; g < G; ++g) s[g] = 0.0f;
-        if (t < T) {
-            const uint4* kr = Kh + (size_t)t * (HD / 8);
-            for (int d8 = 0; d8 < HD / 8; d8 += 4) {
-                const uint4 kk[4] = {kr[d8], kr[d8 + 1], kr[d8 + 2], kr[d8 + 3]};
-                for (int u = 0; u < 4; ++u) {
-                    const u32 w[4] = {kk[u].x, kk[u].y, kk[u].z, kk[u].w};
-                    const int d0 = (d8 + u) * 8;
-                    for (int e = 0; e < 4; ++e) {
-                        const float k0 = bf2f((u16)(w[e] & 0xffffu));
-                        const float k1 = bf2f((u16)(w[e] >> 16));
-                        const int d = d0 + e * 2;
-                        for (int g = 0; g < G; ++g) s[g] += qsm[g * HD + d] * k0 + qsm[g * HD + d + 1] * k1;
-                    }
-                }
+        __syncthreads();
+        const int c = w * 32 + warp;
+        if (c < nch) {
+            const uint4 lo = vlo[4 * c], hi = vhi[4 * c];
+            for (int q = 0; q < G; ++q) {
+                const uint4 xb = ws[q * 1024 + warp * 32 + lane];
+                mma_bf16(acc[q][0], acc[q][1], acc[q][2], acc[q][3], lo.x, hi.x, lo.y, hi.y, xb.x, xb.y);
+                mma_bf16(acc[q][0], acc[q][1], acc[q][2], acc[q][3], lo.z, hi.z, lo.w, hi.w, xb.z, xb.w);
             }
         }
-        for (int g = 0; g < G; ++g) {
-            s[g] = t < T ? s[g] * scaling : -INFINITY;
-            const float m = warp_max(s[g]);
-            if (lane == 0) wred[g * 32 + warp] = m;
-        }
         __syncthreads();
-        float scale[MAXG];
-        for (int g = 0; g < G; ++g) {
-            float m = run_max[g];
-            for (int w = 0; w < 32; ++w) m = fmaxf(m, wred[g * 32 + w]);
-            scale[g] = __expf(run_max[g] - m);     // exp(-inf) = 0 on the first pass
-            run_max[g] = m;
-            const float wgt = t < T ? __expf(s[g] - m) : 0.0f;
-            sc[g * APASS + tid] = wgt;
-            s[g] = warp_sum(wgt);
-        }
-        __syncthreads();
-        if (lane == 0)
-            for (int g = 0; g < G; ++g) wred[g * 32 + warp] = s[g];
-        __syncthreads();
-        for (int g = 0; g < G; ++g) {
-            float l = 0.0f;
-            for (int w = 0; w < 32; ++w) l += wred[g * 32 + w];
-            denom[g] = denom[g] * scale[g] + l;
-            acc[g] *= scale[g];
-        }
+    }
 
-        // Weighted values: lane = which eight dims, warp = which positions (t = warp mod 32).
-        const int n = T - base < APASS ? T - base : APASS;
-        float o[MAXG][8];
-        for (int g = 0; g < G; ++g)
-            for (int e = 0; e < 8; ++e) o[g][e] = 0.0f;
-        for (int j = warp; j < n; j += 32) {
-            const uint4 vv = Vh[(size_t)(base + j) * (HD / 8) + lane];
-            const u32 w[4] = {vv.x, vv.y, vv.z, vv.w};
-            float val[8];
+    float* red = (float*)smem_raw;
+    for (int q = 0; q < G; ++q)
+        for (int e = 0; e < 4; ++e) red[(tid * G + q) * 4 + e] = acc[q][e];
+    __syncthreads();
+    if (warp == 0) {
+        for (int q = 0; q < G; ++q) {
+            float c[4] = {0.0f, 0.0f, 0.0f, 0.0f};
+            for (int w = 0; w < 32; ++w)
+                for (int e = 0; e < 4; ++e) c[e] += red[((w * 32 + lane) * G + q) * 4 + e];
+            const int head = kh * G + q;
             for (int e = 0; e < 4; ++e) {
-                val[2 * e] = bf2f((u16)(w[e] & 0xffffu));
-                val[2 * e + 1] = bf2f((u16)(w[e] >> 16));
+                const int m = m0 + (e & 1), d = d0 + g + (e >> 1) * 8;
+                const float gate = proj[(size_t)m * ldp + head * 2 * HD + HD + d];
+                out[frag_index(m, head * HD + d)] = f2bf(c[e] * sigmoidf(gate));
             }
-            for (int g = 0; g < G; ++g) {
-                const float wgt = sc[g * APASS + j];
-                for (int e = 0; e < 8; ++e) o[g][e] += wgt * val[e];
-            }
-        }
-        for (int g = 0; g < G; ++g) {
-            __syncthreads();
-            for (int e = 0; e < 8; ++e) red[warp * HD + lane * 8 + e] = o[g][e];
-            __syncthreads();
-            if (tid < HD) {
-                float sum = 0.0f;
-                for (int w = 0; w < 32; ++w) sum += red[w * HD + tid];
-                acc[g] += sum;
-            }
-        }
-        __syncthreads();
-    }
-
-    if (tid < HD) {
-        for (int g = 0; g < G; ++g) {
-            const int head = kh * G + g;
-            const float gate = p[head * 2 * HD + HD + tid];
-            out[frag_index(i, head * HD + tid)] = f2bf(acc[g] / denom[g] * sigmoidf(gate));
         }
     }
 }

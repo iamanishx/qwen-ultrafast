@@ -21,8 +21,10 @@ pub struct Kernels {
     pub embed: Func,
     pub mtp_input: Func,
     pub gdn_step: Func,
-    pub attn_kv_write: Func,
-    pub attn_step: Func,
+    pub attn_prep: Func,
+    pub attn_scores: Func,
+    pub attn_soft: Func,
+    pub attn_mix: Func,
     pub topk: Func,
 }
 
@@ -52,8 +54,10 @@ impl Kernels {
             embed: model.function("embed", 0)?,
             mtp_input: model.function("mtp_input", 0)?,
             gdn_step: model.function("gdn_step", MAX_SMEM)?,
-            attn_kv_write: model.function("attn_kv_write", 0)?,
-            attn_step: model.function("attn_step", MAX_SMEM)?,
+            attn_prep: model.function("attn_prep", 0)?,
+            attn_scores: model.function("attn_scores", 0)?,
+            attn_soft: model.function("attn_soft", 0)?,
+            attn_mix: model.function("attn_mix", MAX_SMEM)?,
             topk: model.function("topk", 0)?,
             modules: vec![gemm, model],
         })
