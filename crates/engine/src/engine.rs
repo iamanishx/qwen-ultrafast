@@ -7,6 +7,7 @@
 //! was never committed, and their KV-cache slots are overwritten by the next step.
 
 use crate::model::{Layer, Mat, Mixer, Model, GEMM_WARPS};
+use std::collections::HashMap;
 use anyhow::{bail, Result};
 use quf_cuda::{Arg, DevBuf, Device, Func};
 use quf_kernels::Kernels;
@@ -17,7 +18,7 @@ pub const MAXB: usize = 8;
 const ROWS: usize = 2 * MAXB;
 /// Candidates the device returns per row.
 pub const TOPK: usize = 64;
-/// GEMM launches a step may make (each takes one work counter).
+/// Counters available to the GEMM launches of a step.
 const CLAIMS: usize = 4096;
 const GDN_SMEM: u32 = 104 * 1024;
 
@@ -84,9 +85,16 @@ pub struct Engine {
     mx: DevBuf,
     draft_val: DevBuf,
     draft_idx: DevBuf,
-    /// Work counters, one per GEMM launch of a step.
+    /// Scratch for the fp8 terms of a GEMM's activations and their scales.
+    x8: DevBuf,
+    sx8: DevBuf,
+    /// Counters, two per GEMM launch of a step (work units, barrier).
     claims: DevBuf,
     claim_slot: std::cell::Cell<usize>,
+    // hot-vocabulary draft head: slot -> token, token -> slot, and the next slot to recycle
+    hot_ids: Vec<u32>,
+    hot_slot: HashMap<u32, u32>,
+    hot_victim: usize,
     // bookkeeping
     parity: usize,
     commit: usize,
@@ -124,6 +132,7 @@ impl Engine {
                 }
             });
         }
+        let hot_slots = model.draft_head.as_ref().map_or(0, |h| h.mat.n);
         let mtp_state = match model.mtp {
             Some(_) => Some(AttnState { k: DevBuf::zeroed(kv_bytes)?, vt: DevBuf::zeroed(kv_bytes)? }),
             None => None,
@@ -152,8 +161,13 @@ impl Engine {
             mx: fbuf(ROWS, h)?,
             draft_val: fbuf(1, MAXB)?,
             draft_idx: DevBuf::zeroed(MAXB * 4)?,
+            x8: DevBuf::zeroed(c.intermediate_size.max(2 * h) * 16)?,
+            sx8: fbuf(c.intermediate_size.max(2 * h) / 128 + 1, MAXB)?,
             claims: DevBuf::zeroed(CLAIMS * 4)?,
             claim_slot: std::cell::Cell::new(0),
+            hot_ids: (0..hot_slots as u32).collect(),
+            hot_slot: (0..hot_slots as u32).map(|t| (t, t)).collect(),
+            hot_victim: hot_slots.saturating_sub(1),
             parity: 0,
             commit: 0,
             last_nb: 0,
@@ -199,13 +213,13 @@ impl Engine {
 
     /// One skinny GEMM; see `gemm.cu` for the roles of the buffers of each variant.
     #[allow(clippy::too_many_arguments)]
-    fn gemm(&self, f: &Func, m: &Mat, xfrag: u64, xpart: u64, y: u64, ldy: usize, aux: u64, yfrag: u64, ypart: u64) -> Result<()> {
+    fn gemm(&self, f: &[Func; 2], m: &Mat, xfrag: u64, xpart: u64, y: u64, ldy: usize, aux: u64, yfrag: u64, ypart: u64) -> Result<()> {
         let slot = self.claim_slot.get();
-        if slot >= CLAIMS {
+        if slot + 2 > CLAIMS {
             bail!("too many GEMM launches in one step");
         }
-        self.claim_slot.set(slot + 1);
-        f.launch(
+        self.claim_slot.set(slot + 2);
+        f[m.fmt as usize].launch(
             (m.grid, 1),
             GEMM_WARPS * 32,
             m.smem,
@@ -218,6 +232,9 @@ impl Engine {
                 Arg::P(aux),
                 Arg::P(yfrag),
                 Arg::P(ypart),
+                Arg::P(m.scale.as_ref().map_or(0, |s| s.ptr())),
+                Arg::P(self.x8.ptr()),
+                Arg::P(self.sx8.ptr()),
                 Arg::I(m.n as i32),
                 Arg::I(m.k as i32),
                 Arg::I(ldy as i32),
@@ -227,9 +244,9 @@ impl Engine {
         )
     }
 
-    /// Input projection of a mixer: normed residual -> f32 `y`.
-    fn proj_in(&self, m: &Mat, s: Stream, y: u64) -> Result<()> {
-        self.gemm(&self.k.gemm_scale_store, m, s.frag, s.part, y, m.n, 0, 0, 0)
+    /// Input projection of a mixer: normed residual -> f32 `y` with row stride `ldy`.
+    fn proj_in(&self, m: &Mat, s: Stream, y: u64, ldy: usize) -> Result<()> {
+        self.gemm(&self.k.gemm_scale_store, m, s.frag, s.part, y, ldy, 0, 0, 0)
     }
 
     /// Output projection: fragment-layout `x` added into the residual, which is re-emitted
@@ -244,7 +261,7 @@ impl Engine {
         let Mixer::Attn { w_in, w_out, qnorm1, knorm1 } = &layer.mixer else { bail!("not an attention layer") };
         let eps = c.rms_norm_eps as f32;
         let (nh, nkv) = (c.num_attention_heads, c.num_key_value_heads);
-        self.proj_in(w_in, s, self.aproj.ptr())?;
+        self.proj_in(w_in, s, self.aproj.ptr(), w_in.n)?;
         let g = nh / nkv;
         let t = pos0 + nb;
         let (ld, ctx) = (Arg::I(w_in.n as i32), Arg::I(self.max_ctx as i32));
@@ -318,11 +335,16 @@ impl Engine {
 
     fn gdn_block(&self, layer: &Layer, st: &GdnState, s: Stream, nb: usize) -> Result<()> {
         let c = &self.model.cfg;
-        let Mixer::Gdn { w_in, w_out, convw, neg_a, dt_bias, normw } = &layer.mixer else {
+        let Mixer::Gdn { w_in, w_ba, w_out, convw, neg_a, dt_bias, normw } = &layer.mixer else {
             bail!("not a linear attention layer")
         };
         let (cur, prev) = (self.parity, self.parity ^ 1);
-        self.proj_in(w_in, s, st.proj[cur].ptr())?;
+        // Row stride of the projection buffer: q | k | v | z | b | a.
+        let ld = 2 * c.key_dim() + 2 * c.value_dim() + 2 * c.linear_num_value_heads;
+        self.proj_in(w_in, s, st.proj[cur].ptr(), ld)?;
+        if let Some(w_ba) = w_ba {
+            self.proj_in(w_ba, s, st.proj[cur].ptr() + (w_in.n * 4) as u64, ld)?;
+        }
         self.k.gdn_step.launch(
             (c.linear_num_value_heads as u32, 1),
             1024,
@@ -342,7 +364,7 @@ impl Engine {
                 Arg::P(self.frag_mix.ptr()),
                 Arg::I(nb as i32),
                 Arg::I(self.commit as i32),
-                Arg::I(w_in.n as i32),
+                Arg::I(ld as i32),
                 Arg::I(c.key_dim() as i32),
                 Arg::I(c.value_dim() as i32),
                 Arg::I((c.linear_num_value_heads / c.linear_num_key_heads) as i32),
@@ -359,9 +381,43 @@ impl Engine {
         self.proj_out(&layer.w_down, self.frag_act.ptr(), s, next_norm1)
     }
 
-    /// Logits of the eight rows of a stream (emitted for its final norm) into `self.logits`.
-    fn lm_head(&self, s: Stream) -> Result<()> {
-        self.proj_in(&self.model.lm_head, s, self.logits.ptr())
+    /// Logits of the eight rows of a stream (emitted for its final norm) into `self.logits`,
+    /// with row stride `head.n`.
+    fn lm_head(&self, head: &Mat, s: Stream) -> Result<()> {
+        self.proj_in(head, s, self.logits.ptr(), head.n)
+    }
+
+    /// Makes sure `toks` can be drafted: tokens the draft head does not hold replace the
+    /// ones that have gone unused longest among its upper half (the lower half keeps the
+    /// most common tokens of the vocabulary).
+    pub fn note_tokens(&mut self, toks: &[u32]) -> Result<()> {
+        let Some(hot) = &self.model.draft_head else { return Ok(()) };
+        for &tok in toks {
+            if self.hot_slot.contains_key(&tok) || tok as usize >= self.model.cfg.vocab_size {
+                continue;
+            }
+            let slots = hot.mat.n;
+            let slot = self.hot_victim;
+            self.hot_victim = if slot <= slots / 2 { slots - 1 } else { slot - 1 };
+            self.hot_slot.remove(&self.hot_ids[slot]);
+            self.hot_ids[slot] = tok;
+            self.hot_slot.insert(tok, slot as u32);
+            hot.tok.write(slot * 4, &[tok as i32])?;
+            self.k.hot_set_rows.launch(
+                (1, 1),
+                1024,
+                0,
+                &[
+                    Arg::P(self.model.lm_head.buf.ptr()),
+                    Arg::P(hot.mat.buf.ptr()),
+                    Arg::P(hot.col_scale.ptr()),
+                    Arg::P(hot.tok.ptr()),
+                    Arg::I(slot as i32),
+                    Arg::I(hot.mat.k as i32),
+                ],
+            )?;
+        }
+        Ok(())
     }
 
     /// Runs `toks` as positions `pos0..` on top of the rows accepted so far. Enqueues the
@@ -424,7 +480,7 @@ impl Engine {
     pub fn topk(&mut self, rows: usize, k: usize) -> Result<Vec<Vec<(u32, f32)>>> {
         let c = &self.model.cfg;
         let k = k.clamp(1, TOPK);
-        self.lm_head(self.main_stream())?;
+        self.lm_head(&self.model.lm_head, self.main_stream())?;
         self.k.topk.launch(
             (rows as u32, 1),
             1024,
@@ -433,6 +489,7 @@ impl Engine {
                 Arg::P(self.logits.ptr()),
                 Arg::P(self.top_val.ptr()),
                 Arg::P(self.top_idx.ptr()),
+                Arg::P(0),
                 Arg::I(c.vocab_size as i32),
                 Arg::I(k as i32),
                 Arg::I(TOPK as i32),
@@ -495,7 +552,7 @@ impl Engine {
 
     /// [`Engine::mtp_observe`], then drafts `n` tokens that follow `next`'s last token.
     pub fn mtp_draft(&mut self, next: &[u32], pos0: usize, n: usize) -> Result<Vec<u32>> {
-        let (h, vocab) = (self.model.cfg.hidden_size, self.model.cfg.vocab_size);
+        let h = self.model.cfg.hidden_size;
         let n = n.min(MAXB - 1);
         let rows = next.len();
         self.mtp_observe(next, pos0)?;
@@ -509,16 +566,22 @@ impl Engine {
                 self.mtp_pass(hid, mtp.norm1.ptr(), self.draft_idx.ptr() + ((j - 1) * 4) as u64, 1, pos0 + rows + j)?;
                 row = 0;
             }
-            self.lm_head(self.mtp_stream())?;
+            // Draft head: the hot vocabulary if there is one, else the exact head.
+            let (head, map) = match &self.model.draft_head {
+                Some(hot) => (&hot.mat, hot.tok.ptr()),
+                None => (&self.model.lm_head, 0),
+            };
+            self.lm_head(head, self.mtp_stream())?;
             self.k.topk.launch(
                 (1, 1),
                 1024,
                 0,
                 &[
-                    Arg::P(self.logits.ptr() + (row * vocab * 4) as u64),
+                    Arg::P(self.logits.ptr() + (row * head.n * 4) as u64),
                     Arg::P(self.draft_val.ptr() + (j * 4) as u64),
                     Arg::P(self.draft_idx.ptr() + (j * 4) as u64),
-                    Arg::I(vocab as i32),
+                    Arg::P(map),
+                    Arg::I(head.n as i32),
                     Arg::I(1),
                     Arg::I(1),
                 ],

@@ -44,6 +44,9 @@ pub struct GenStats {
     pub decode_s: f64,
     pub steps: usize,
     pub stopped: bool,
+    /// Decode time spent running and reading the model steps, and drafting, respectively.
+    pub verify_s: f64,
+    pub draft_s: f64,
 }
 
 impl GenStats {
@@ -139,6 +142,7 @@ pub fn generate(
     let mut seen: HashSet<u32> = HashSet::new();
 
     engine.reset()?;
+    engine.note_tokens(prompt)?;
     let start = Instant::now();
     // Everything but the last prompt token; the MTP head sees each position with its
     // (known) successor so that its cache covers the prompt.
@@ -164,9 +168,11 @@ pub fn generate(
                 break;
             }
         }
+        let step_start = Instant::now();
         engine.forward(&rows, pos)?;
         let cands = engine.topk(rows.len(), k)?;
         stats.steps += 1;
+        stats.verify_s += step_start.elapsed().as_secs_f64();
 
         out.clear();
         for (i, row) in cands.iter().enumerate() {
@@ -181,6 +187,7 @@ pub fn generate(
         }
         let accepted = out.len();
         engine.accept(accepted);
+        engine.note_tokens(&out)?;
 
         for &tok in &out {
             if params.stop_ids.contains(&tok) {
@@ -197,7 +204,9 @@ pub fn generate(
         rows.clear();
         rows.push(last);
         if drafts_per_step > 0 {
+            let draft_start = Instant::now();
             rows.extend(engine.mtp_draft(&out, pos, drafts_per_step)?);
+            stats.draft_s += draft_start.elapsed().as_secs_f64();
         }
         pos += accepted;
     }

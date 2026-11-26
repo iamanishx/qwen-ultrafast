@@ -121,13 +121,15 @@ fn main() -> Result<()> {
             println!();
         }
         eprintln!(
-            "run {run}: {} prompt tokens, prefill {:.3} s | {} tokens in {:.3} s = {:.1} tokens/s | {:.2} ms/step, {:.2} tokens/step",
+            "run {run}: {} prompt tokens, prefill {:.3} s | {} tokens in {:.3} s = {:.1} tokens/s | {:.2} ms/step (verify {:.2} + draft {:.2}), {:.2} tokens/step",
             stats.prompt_tokens,
             stats.prefill_s,
             stats.completion_tokens,
             stats.decode_s,
             stats.tokens_per_s(),
             stats.step_ms(),
+            stats.verify_s * 1e3 / stats.steps.max(1) as f64,
+            stats.draft_s * 1e3 / stats.steps.max(1) as f64,
             stats.tokens_per_step(),
         );
         runs.push(serde_json::json!({

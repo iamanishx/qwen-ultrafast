@@ -467,8 +467,10 @@ __device__ __forceinline__ bool better(float v, int i, float bv, int bi) {
 }
 
 #define SCAN 16
+// With `map`, the reported ids are map[index] (the draft head's slot -> token table).
 extern "C" __global__ void topk(const float* __restrict__ logits, float* __restrict__ out_val,
-                                int* __restrict__ out_idx, int vocab, int k, int ld_out) {
+                                int* __restrict__ out_idx, const int* __restrict__ map, int vocab, int k,
+                                int ld_out) {
     __shared__ float wv[32];
     __shared__ int wi[32];
     __shared__ int winner;
@@ -533,7 +535,7 @@ extern "C" __global__ void topk(const float* __restrict__ logits, float* __restr
             }
             if (tid == 0) {
                 out_val[(size_t)m * ld_out + r] = v;
-                out_idx[(size_t)m * ld_out + r] = idx;
+                out_idx[(size_t)m * ld_out + r] = map != nullptr ? map[idx] : idx;
                 winner = idx;
             }
         }

@@ -41,15 +41,21 @@ fn main() -> Result<()> {
     if grid == 0 {
         grid = dev.sm_count;
     }
+    let fp8 = kernel.starts_with("gemm8");
+    if fp8 && grid > dev.sm_count {
+        // The fp8 kernels' barrier waits for every block of the grid, so all must be resident.
+        return Err(anyhow!("fp8 kernels need grid <= {} (one block per SM)", dev.sm_count));
+    }
     let nwarps = threads / 32;
-    let bytes = n.div_ceil(16) * (k / 32) * 1024;
+    let bytes = n.div_ceil(16) * (k / 32) * if fp8 { 512 } else { 1024 };
+    let sw = DevBuf::from_slice(&vec![1.0f32; (n / 128 + 2) * (k / 128 + 1)])?;
     // `copies` distinct matrices, visited round-robin: with more than one, every launch
     // streams memory that was not touched recently, as in a real decode step.
     let mut ws = Vec::new();
     for _ in 0..copies {
         let w = DevBuf::alloc(bytes)?;
-        // 0x3c00 is a small positive bf16; the value does not matter for timing.
-        fill.launch((1024, 1), 256, 0, &[Arg::P(w.ptr()), Arg::P((bytes / 2) as u64), Arg::I(0x3c00)])?;
+        // A small positive value in either format; it does not matter for timing.
+        fill.launch((1024, 1), 256, 0, &[Arg::P(w.ptr()), Arg::P((bytes / 2) as u64), Arg::I(if fp8 { 0x3838 } else { 0x3c00 })])?;
         ws.push(w);
     }
     let xfrag = DevBuf::zeroed(k * 16)?;
@@ -58,9 +64,11 @@ fn main() -> Result<()> {
     let y = DevBuf::zeroed(16 * n * 4)?;
     let yfrag = DevBuf::zeroed(n.max(k) * 16)?;
     let ypart = DevBuf::zeroed((n / 16 + 1) * 8 * 4)?;
-    let claims = DevBuf::zeroed((iters + 8) * 4)?;
-    let win = (k / 32).min(272) as u32;
-    let smem = win * 512 + nwarps * 128 * 4 + 8 * nwarps * 4 + 128;
+    let claims = DevBuf::zeroed((iters + 8) * 8)?;
+    let x8 = DevBuf::zeroed(k * 16)?;
+    let sx8 = DevBuf::zeroed((k / 128 + 1) * 32)?;
+    let window = ((k / 32).min(272) * 512 + k / 128 * 32) as u32;
+    let smem = window + nwarps * 128 * 4 + 8 * nwarps * 4 + 128;
     // `--alt NAME` alternates with a second GEMM variant on the same data, `--tiny 1` puts a
     // trivial kernel between launches: both test what switching kernels costs.
     let f2 = if alt.is_empty() { None } else { Some(kernels.lookup(&alt)?) };
@@ -83,10 +91,13 @@ fn main() -> Result<()> {
                 Arg::P(xfrag.ptr()),
                 Arg::P(xpart.ptr()),
                 Arg::P(y.ptr()),
-                Arg::P(claims.ptr() + (slot * 4) as u64),
+                Arg::P(claims.ptr() + (slot * 8) as u64),
                 Arg::P(aux.ptr()),
                 Arg::P(yfrag.ptr()),
                 Arg::P(ypart.ptr()),
+                Arg::P(sw.ptr()),
+                Arg::P(x8.ptr()),
+                Arg::P(sx8.ptr()),
                 Arg::I(n as i32),
                 Arg::I(k as i32),
                 Arg::I(n as i32),

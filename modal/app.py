@@ -58,12 +58,12 @@ def sh(cmd: str, check: bool = True) -> int:
     return proc.returncode
 
 
-def model_dir() -> str:
+def model_dir(model: str = MODEL) -> str:
     import glob
 
-    snapshots = sorted(glob.glob(f"/cache/hub/models--{MODEL.replace('/', '--')}/snapshots/*"))
+    snapshots = sorted(glob.glob(f"/cache/hub/models--{model.replace('/', '--')}/snapshots/*"))
     if not snapshots:
-        raise SystemExit(f"{MODEL} is not in the volume; run modal/download.py first")
+        raise SystemExit(f"{model} is not in the volume; run modal/download.py --repo {model} first")
     return snapshots[-1]
 
 
@@ -140,7 +140,11 @@ def bench(args: str = "", prompt: str = TETRIS, runs: int = 3, max_tokens: int =
 
 @app.function(**GPU)
 def shell(cmd: str = "nvidia-smi", build_first: bool = False):
-    """Run an arbitrary command in the GPU container ({BIN} and {MODEL_DIR} are substituted)."""
+    """Run an arbitrary command in the GPU container; {BIN}, {MODEL_DIR} and {FP8_DIR} are
+    substituted."""
     if build_first:
         cargo_build()
-    sh(cmd.replace("{BIN}", BIN).replace("{MODEL_DIR}", model_dir()))
+    cmd = cmd.replace("{BIN}", BIN).replace("{MODEL_DIR}", model_dir())
+    if "{FP8_DIR}" in cmd:
+        cmd = cmd.replace("{FP8_DIR}", model_dir(MODEL + "-FP8"))
+    sh(cmd)

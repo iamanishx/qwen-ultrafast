@@ -33,7 +33,8 @@ fn main() {
         } else {
             let child = Command::new(&nvcc)
                 .arg(format!("-arch={arch}"))
-                .args(["-cubin", "-O3", "-std=c++17", "-Icu", "-diag-suppress", "177"])
+                // Blocks have 1024 threads and an SM 65536 registers: 64 per thread at most.
+                .args(["-cubin", "-O3", "-std=c++17", "-Icu", "-diag-suppress", "177", "-maxrregcount=64"])
                 .arg(src)
                 .arg("-o")
                 .arg(&cubin)

@@ -23,6 +23,7 @@ struct Api {
     cuModuleLoadData: unsafe extern "C" fn(*mut Ptr, *const c_void) -> CuResult,
     cuModuleGetFunction: unsafe extern "C" fn(*mut Ptr, Ptr, *const c_char) -> CuResult,
     cuFuncSetAttribute: unsafe extern "C" fn(Ptr, i32, i32) -> CuResult,
+    cuFuncGetAttribute: unsafe extern "C" fn(*mut i32, i32, Ptr) -> CuResult,
     cuMemAlloc: unsafe extern "C" fn(*mut u64, usize) -> CuResult,
     cuMemFree: unsafe extern "C" fn(u64) -> CuResult,
     cuMemGetInfo: unsafe extern "C" fn(*mut usize, *mut usize) -> CuResult,
@@ -93,6 +94,7 @@ pub fn init(ordinal: i32) -> Result<Device> {
             cuModuleLoadData: sym!(b"cuModuleLoadData\0"),
             cuModuleGetFunction: sym!(b"cuModuleGetFunction\0"),
             cuFuncSetAttribute: sym!(b"cuFuncSetAttribute\0"),
+            cuFuncGetAttribute: sym!(b"cuFuncGetAttribute\0"),
             cuMemAlloc: sym!(b"cuMemAlloc_v2\0"),
             cuMemFree: sym!(b"cuMemFree_v2\0"),
             cuMemGetInfo: sym!(b"cuMemGetInfo_v2\0"),
@@ -250,6 +252,13 @@ impl Module {
         if max_smem > 48 * 1024 {
             // CU_FUNC_ATTRIBUTE_MAX_DYNAMIC_SHARED_SIZE_BYTES
             check(unsafe { (api().cuFuncSetAttribute)(f, 8, max_smem as i32) }, "cuFuncSetAttribute")?;
+        }
+        // CU_FUNC_ATTRIBUTE_NUM_REGS. An SM has 65536 registers, so a 1024-thread block can
+        // only launch if the kernel needs at most 64 per thread.
+        let mut regs = 0i32;
+        check(unsafe { (api().cuFuncGetAttribute)(&mut regs, 4, f) }, "cuFuncGetAttribute")?;
+        if std::env::var_os("QUF_VERBOSE").is_some() {
+            eprintln!("  kernel {name}: {regs} registers per thread");
         }
         Ok(Func { f, name: name.to_string() })
     }

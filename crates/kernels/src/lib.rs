@@ -13,11 +13,17 @@ pub struct Kernels {
     modules: Vec<Module>,
     pub pack_bf16: Func,
     pub zero_u32: Func,
-    pub gemm_store: Func,
-    pub gemm_scale_store: Func,
-    pub gemm_scale_silu: Func,
-    pub gemm_add_emit: Func,
-    pub gemm_store_emit: Func,
+    pub pack_fp8: Func,
+    pub fp8_block_scale: Func,
+    pub fp8_quantize: Func,
+    pub absmax_cols: Func,
+    pub hot_set_rows: Func,
+    /// GEMM variants, indexed by weight format: `[bf16, fp8]`.
+    pub gemm_store: [Func; 2],
+    pub gemm_scale_store: [Func; 2],
+    pub gemm_scale_silu: [Func; 2],
+    pub gemm_add_emit: [Func; 2],
+    pub gemm_store_emit: [Func; 2],
     pub embed: Func,
     pub mtp_input: Func,
     pub gdn_step: Func,
@@ -43,14 +49,25 @@ impl Kernels {
         };
         let gemm = module("gemm")?;
         let model = module("model")?;
+        let pair = |name: &str| -> Result<[Func; 2]> {
+            Ok([
+                gemm.function(&format!("gemm_{name}"), MAX_SMEM)?,
+                gemm.function(&format!("gemm8_{name}"), MAX_SMEM)?,
+            ])
+        };
         Ok(Self {
             pack_bf16: gemm.function("pack_bf16", 0)?,
             zero_u32: gemm.function("zero_u32", 0)?,
-            gemm_store: gemm.function("gemm_store", MAX_SMEM)?,
-            gemm_scale_store: gemm.function("gemm_scale_store", MAX_SMEM)?,
-            gemm_scale_silu: gemm.function("gemm_scale_silu", MAX_SMEM)?,
-            gemm_add_emit: gemm.function("gemm_add_emit", MAX_SMEM)?,
-            gemm_store_emit: gemm.function("gemm_store_emit", MAX_SMEM)?,
+            pack_fp8: gemm.function("pack_fp8", 0)?,
+            fp8_block_scale: gemm.function("fp8_block_scale", 0)?,
+            fp8_quantize: gemm.function("fp8_quantize", 0)?,
+            absmax_cols: gemm.function("absmax_cols", 0)?,
+            hot_set_rows: gemm.function("hot_set_rows", 0)?,
+            gemm_store: pair("store")?,
+            gemm_scale_store: pair("scale_store")?,
+            gemm_scale_silu: pair("scale_silu")?,
+            gemm_add_emit: pair("add_emit")?,
+            gemm_store_emit: pair("store_emit")?,
             embed: model.function("embed", 0)?,
             mtp_input: model.function("mtp_input", 0)?,
             gdn_step: model.function("gdn_step", MAX_SMEM)?,
