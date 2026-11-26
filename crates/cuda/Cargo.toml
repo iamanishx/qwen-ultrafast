@@ -1,0 +1,9 @@
+[package]
+name = "quf-cuda"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+libloading.workspace = true

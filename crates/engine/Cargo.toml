@@ -1,0 +1,24 @@
+[package]
+name = "quf-engine"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+memmap2.workspace = true
+quf-cuda = { path = "../cuda" }
+quf-kernels = { path = "../kernels" }
+tokenizers = { version = "0.22", default-features = false, features = ["onig"] }
+minijinja = { version = "2", features = ["json"] }
+minijinja-contrib = { version = "2", features = ["pycompat"] }
+
+[[bin]]
+name = "quf-run"
+path = "src/bin/run.rs"
+
+[[bin]]
+name = "quf-bench"
+path = "src/bin/bench.rs"
