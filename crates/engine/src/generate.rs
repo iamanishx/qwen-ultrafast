@@ -133,6 +133,16 @@ pub fn generate(
     params: &GenParams,
     mut on_token: impl FnMut(u32) -> bool,
 ) -> Result<GenStats> {
+    generate_steps(engine, prompt, params, |toks| toks.iter().all(|&t| on_token(t)))
+}
+
+/// Like [`generate`], but `on_step` receives all tokens of one decode step at once.
+pub fn generate_steps(
+    engine: &mut Engine,
+    prompt: &[u32],
+    params: &GenParams,
+    mut on_step: impl FnMut(&[u32]) -> bool,
+) -> Result<GenStats> {
     let mut stats = GenStats { prompt_tokens: prompt.len(), ..Default::default() };
     anyhow::ensure!(!prompt.is_empty(), "empty prompt");
     let drafts_per_step = if engine.has_mtp() { params.drafts.min(MAXB - 1) } else { 0 };
@@ -189,15 +199,22 @@ pub fn generate(
         engine.accept(accepted);
         engine.note_tokens(&out)?;
 
-        for &tok in &out {
-            if params.stop_ids.contains(&tok) {
+        let (mut emit, mut done) = (0, false);
+        for tok in &out {
+            if params.stop_ids.contains(tok) {
                 stats.stopped = true;
-                break 'decode;
+                done = true;
+                break;
             }
+            emit += 1;
             stats.completion_tokens += 1;
-            if !on_token(tok) || stats.completion_tokens >= params.max_tokens {
-                break 'decode;
+            if stats.completion_tokens >= params.max_tokens {
+                done = true;
+                break;
             }
+        }
+        if (emit > 0 && !on_step(&out[..emit])) || done {
+            break 'decode;
         }
 
         let last = out[accepted - 1];

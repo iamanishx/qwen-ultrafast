@@ -1,0 +1,30 @@
+{
+ "label": "fp8",
+ "sampling": false,
+ "runs": [
+  {
+   "completion_tokens": 4096,
+   "finish_reason": "length",
+   "ttft_ms": 60.129703999990625,
+   "decode_tok_s": 424.4326974822503,
+   "e2e_tok_s": 421.7502083311147,
+   "chars": 10570
+  },
+  {
+   "completion_tokens": 4096,
+   "finish_reason": "length",
+   "ttft_ms": 60.605326000001014,
+   "decode_tok_s": 424.28433830431817,
+   "e2e_tok_s": 421.5914503718357,
+   "chars": 10570
+  },
+  {
+   "completion_tokens": 4096,
+   "finish_reason": "length",
+   "ttft_ms": 60.24759100000665,
+   "decode_tok_s": 424.999079185955,
+   "e2e_tok_s": 422.29857738602846,
+   "chars": 10570
+  }
+ ]
+}

@@ -8,7 +8,7 @@ pub mod model;
 pub mod weights;
 
 pub use engine::{Engine, MAXB, TOPK};
-pub use generate::{generate, GenParams, GenStats};
+pub use generate::{generate, generate_steps, GenParams, GenStats};
 
 use anyhow::Result;
 use std::path::Path;

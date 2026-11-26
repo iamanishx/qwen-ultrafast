@@ -1,0 +1,269 @@
+{
+ "model": "Qwen/Qwen3.8-27B",
+ "env": {
+  "gpu": "NVIDIA B200, 183359 MiB, 620.70.06",
+  "pip": [
+   "flashinfer-cubin                         0.7.2",
+   "flashinfer-jit-cache                     0.7.2+cu130",
+   "flashinfer-python                        0.7.2",
+   "sglang                                   0.5.23                       /sgl-workspace/sglang/python",
+   "sglang-kernel                            0.4.10",
+   "sglang-router                            0.3.2",
+   "torch                                    2.14.1+cu130",
+   "transformers                             5.19.0"
+  ]
+ },
+ "prompt": "implement the tetris game. output HTML code directly - no explanation.",
+ "max_tokens": 4096,
+ "configs": [
+  {
+   "mtp": false,
+   "cmd": "sglang serve --model-path Qwen/Qwen3.8-27B --host 127.0.0.1 --port 30000 --served-model-name qwen --reasoning-parser qwen3 --tool-call-parser qwen3_coder --kv-cache-dtype fp8_e4m3 --chunked-prefill-size 2048",
+   "results": {
+    "greedy": {
+     "params": {
+      "temperature": 0
+     },
+     "decode_tps": {
+      "min": 96.68548666266634,
+      "median": 96.77122684678075,
+      "max": 96.78268218902342
+     },
+     "e2e_tps": {
+      "min": 96.56562034888147,
+      "median": 96.58859277855899,
+      "max": 96.6501781277943
+     },
+     "ttft_ms": {
+      "min": 51.99134399998684,
+      "median": 52.51364400001535,
+      "max": 84.4020270000101
+     },
+     "completion_tokens": [
+      4096,
+      4096,
+      4096
+     ],
+     "prompt_tokens": 26,
+     "finish_reasons": [
+      "length",
+      "length",
+      "length"
+     ],
+     "reasoning_chars": [
+      0,
+      0,
+      0
+     ],
+     "runs_identical_text": true,
+     "runs": [
+      {
+       "completion_tokens": 4096,
+       "prompt_tokens": 26,
+       "finish_reason": "length",
+       "ttft_s": 0.05251364400001535,
+       "decode_window_s": 42.326630894999965,
+       "decode_tps": 96.77122684678075,
+       "e2e_tps": 96.6501781277943,
+       "total_s": 42.379642535000016,
+       "content_chunks": 4082,
+       "reasoning_chars": 0
+      },
+      {
+       "completion_tokens": 4096,
+       "prompt_tokens": 26,
+       "finish_reason": "length",
+       "ttft_s": 0.05199134399998684,
+       "decode_window_s": 42.36416593000001,
+       "decode_tps": 96.68548666266634,
+       "e2e_tps": 96.56562034888147,
+       "total_s": 42.41675230999999,
+       "content_chunks": 4082,
+       "reasoning_chars": 0
+      },
+      {
+       "completion_tokens": 4096,
+       "prompt_tokens": 26,
+       "finish_reason": "length",
+       "ttft_s": 0.0844020270000101,
+       "decode_window_s": 42.32162105200001,
+       "decode_tps": 96.78268218902342,
+       "e2e_tps": 96.58859277855899,
+       "total_s": 42.406663998,
+       "content_chunks": 4082,
+       "reasoning_chars": 0
+      }
+     ],
+     "common_prefix_chars_with_vllm_reference": 346,
+     "chars": 10348,
+     "vllm_reference_chars": 10751
+    }
+   },
+   "startup_s": 190.1403546333313,
+   "log_highlights": [
+    "Flax classes are deprecated and will be removed in Diffusers v1.0.0. We recommend migrating to PyTorch classes or pinning your version of Diffusers.",
+    "Flax classes are deprecated and will be removed in Diffusers v1.0.0. We recommend migrating to PyTorch classes or pinning your version of Diffusers.",
+    "[2026-11-26 14:00:05] Use flashinfer_trtllm as MoE runner backend on sm100 for Qwen3_5ForConditionalGeneration",
+    "[2026-11-26 14:00:07] server_args={'model_path': 'Qwen/Qwen3.8-27B', 'tokenizer_path': 'Qwen/Qwen3.8-27B', 'tokenizer_mode': 'auto', 'tokenizer_backend': 'huggingface', 'tokenizer_worker_num': 1, 'detokenizer_worker_num': 1, 'skip_tokenizer_init': False, 'load_format': 'auto', 'model_loader_extra_config': '{}', 'trust_remote_code': False, 'context_length': None, 'is_embedding': False, 'enable_multimodal': None, 'revision': None, 'model_impl': 'auto', 'model_config_parser': 'auto', 'json_model_override_args': '{}', 'dtype': 'auto', 'quantization': None, 'quantization_param_path': None, 'kv_cache_dtype': 'fp8_e4m3', 'enable_fp32_lm_head': False, 'modelopt_quant': None, 'modelopt_checkpoint_restore_path': None, 'modelopt_checkpoint_save_path': None, 'modelopt_export_path': None, 'quantize_and_serve': False, 'rl_quant_profile': None, 'enable_tf32_matmul': False, 'mem_fraction_static': 0.8729787499999999, 'max_running_requests': None, 'max_queued_requests': None, 'max_total_tokens': None, 'chunked_prefill_size': 2048, 'prefill_decode_interval': 0, 'enable_dynamic_chunking': False, 'max_prefill_tokens': 16384, 'prefill_max_requests': None, 'schedule_policy': 'fcfs', 'enable_priority_scheduling': False, 'disable_priority_preemption': False, 'default_priority_value': None, 'abort_on_priority_when_disabled': False, 'schedule_low_priority_values_first': False, 'priority_scheduling_preemption_threshold': 10, 'retraction_policy': 'length', 'schedule_conservativeness': 1.0, 'page_size': 1, 'c128_page_size': 16, 'swa_full_tokens_ratio': 0.8, 'disable_hybrid_swa_memory': False, 'radix_eviction_policy': 'lru', 'radix_eviction_policy_config': None, 'prefill_only_disable_kv_cache': False, 'disable_radix_cache': False, 'enable_page_major_kv_layout': False, 'enable_unified_memory': False, 'disable_chunked_prefix_cache': False, 'disable_overlap_schedule': False, 'num_continuous_decode_steps': 1, 'scheduler_recv_interval': 1, 'enable_mixed_chunk': False, 'nccl_port': None, 'dist_timeout': None, 'dist_init_addr': None, 'gated_launch_port': None, 'nnodes': 1, 'node_rank': 0, 'tp_size': 1, 'dcp_size': 1, 'pp_size': 1, 'pp_max_micro_batch_size': None, 'pp_async_batch_depth': 0, 'dp_size': 1, 'attn_dp_size': 1, 'load_balance_method': 'round_robin', 'attn_cp_size': 1, 'moe_dp_size': 1, 'dwdp_size': 1, 'dcp_comm_backend': 'ag_rs', 'dcp_replicate_q_proj': None, 'enable_prefill_cp': False, 'cp_strategy': None, 'enable_dsa_cache_layer_split': False, 'enable_cp_decode_attn_tp': False, 'enable_kv_cache_sharding': False, 'enable_dp_attention': False, 'enable_dp_attention_local_control_broadcast': False, 'enable_dp_lm_head': False, 'enable_tp_lm_head_all_to_all': False, 'enable_attn_tp_input_scattered': False, 'enable_shared_experts_attn_tp': False, 'shared_experts_tp_size': None, 'enable_dense_mlp_attn_tp': False, 'enable_layernorm_sp': False, 'disable_attn_tp_gather': False, 'enable_p2p_check': False, 'device': 'cuda', 'base_gpu_id': 0, 'gpu_id_step': 1, 'random_seed': 653732759,",
+    "[2026-11-26 14:00:39] Multimodal attention backend not set. Use fa4.",
+    "[2026-11-26 14:00:39] Using fa4 as multimodal attention backend.",
+    "[2026-11-26 14:01:13] Linear attention kernel backend: decode=triton, prefill=triton, verify=triton",
+    "[2026-11-26 14:01:13] Using hybrid linear attention backend for hybrid GDN models.",
+    "[2026-11-26 14:01:33] Capture target prefill CUDA graph begin. backend=breakable, num_tokens=[4, 8, 12, 16, 20, 24, 28, 32, 48, 64, 80, 96, 112, 128, 144, 160, 176, 192, 208, 224, 240, 256, 288, 320, 352, 384, 416, 448, 480, 512, 576, 640, 704, 768, 832, 896, 960, 1024, 1280, 1536, 1792, 2048], avail mem=22.33 GB",
+    "[2026-11-26 14:02:02] Capture target decode CUDA graph begin. backend=full, num_tokens_per_req=1, avail mem=21.31 GB",
+    "/opt/sglang/lib/python3.12/site-packages/nvidia_cutlass_dsl/dsl_packages/cutlass/base_dsl/dsl.py:2300: UserWarning: Argument aux_data (position 18) cannot be converted to a JitArgument for function 'cutlass___call___sglangkernelsopsattentionflash_attncuteflash_fwd_sm100FlashAttentionForwardSm100_object_at__Tensorgmemoi64i641_Tensorgmemoi64i641_Tensorgmemoi64i641_Tensorgmemoi64'. Its type `<class 'sglang.kernels.ops.attention.flash_attn.cute.utils.AuxData'>` is not supported. If the value is known at compile time, annotate it: `aux_data: Constexpr`. Otherwise, implement the `JitArgument` or `DynamicExpression` protocol for type `<class 'sglang.kernels.ops.attention.flash_attn.cute.utils.AuxData'>`, or register a custom argument adapter.",
+    "[2026-11-26 14:05:14] Decode batch, #running-req: 1, #full token: 3655, full token usage: 0.00, mamba num: 3, mamba usage: 0.01, cuda graph: True, gen throughput (token/s): 93.94, #queue-req: 0",
+    "[2026-11-26 14:05:14] Decode batch, #running-req: 1, #full token: 3695, full token usage: 0.00, mamba num: 3, mamba usage: 0.01, cuda graph: True, gen throughput (token/s): 93.92, #queue-req: 0",
+    "[2026-11-26 14:05:14] Decode batch, #running-req: 1, #full token: 3735, full token usage: 0.00, mamba num: 3, mamba usage: 0.01, cuda graph: True, gen throughput (token/s): 93.92, #queue-req: 0",
+    "[2026-11-26 14:05:15] Decode batch, #running-req: 1, #full token: 3775, full token usage: 0.00, mamba num: 3, mamba usage: 0.01, cuda graph: True, gen throughput (token/s): 93.92, #queue-req: 0",
+    "[2026-11-26 14:05:15] Decode batch, #running-req: 1, #full token: 3815, full token usage: 0.00, mamba num: 3, mamba usage: 0.01, cuda graph: True, gen throughput (token/s): 93.93, #queue-req: 0",
+    "[2026-11-26 14:05:16] Decode batch, #running-req: 1, #full token: 3855, full token usage: 0.00, mamba num: 3, mamba usage: 0.01, cuda graph: True, gen throughput (token/s): 93.74, #queue-req: 0",
+    "[2026-11-26 14:05:16] Decode batch, #running-req: 1, #full token: 3895, full token usage: 0.00, mamba num: 3, mamba usage: 0.01, cuda graph: True, gen throughput (token/s): 93.44, #queue-req: 0",
+    "[2026-11-26 14:05:17] Decode batch, #running-req: 1, #full token: 3935, full token usage: 0.00, mamba num: 3, mamba usage: 0.01, cuda graph: True, gen throughput (token/s): 93.43, #queue-req: 0",
+    "[2026-11-26 14:05:17] Decode batch, #running-req: 1, #full token: 3975, full token usage: 0.00, mamba num: 3, mamba usage: 0.01, cuda graph: True, gen throughput (token/s): 93.43, #queue-req: 0",
+    "[2026-11-26 14:05:17] Decode batch, #running-req: 1, #full token: 4015, full token usage: 0.00, mamba num: 3, mamba usage: 0.01, cuda graph: True, gen throughput (token/s): 93.40, #queue-req: 0",
+    "[2026-11-26 14:05:18] Decode batch, #running-req: 1, #full token: 4055, full token usage: 0.00, mamba num: 3, mamba usage: 0.01, cuda graph: True, gen throughput (token/s): 93.43, #queue-req: 0",
+    "[2026-11-26 14:05:18] Decode batch, #running-req: 1, #full token: 4095, full token usage: 0.00, mamba num: 3, mamba usage: 0.01, cuda graph: True, gen throughput (token/s): 93.39, #queue-req: 0"
+   ]
+  },
+  {
+   "mtp": true,
+   "cmd": "sglang serve --model-path Qwen/Qwen3.8-27B --host 127.0.0.1 --port 30000 --served-model-name qwen --reasoning-parser qwen3 --tool-call-parser qwen3_coder --kv-cache-dtype fp8_e4m3 --chunked-prefill-size 2048 --speculative-algorithm EAGLE --speculative-num-steps 3 --speculative-eagle-topk 1 --speculative-num-draft-tokens 4",
+   "results": {
+    "greedy": {
+     "params": {
+      "temperature": 0
+     },
+     "decode_tps": {
+      "min": 285.33177552085033,
+      "median": 285.3351659983777,
+      "max": 285.3515588986535
+     },
+     "e2e_tps": {
+      "min": 284.10493072637274,
+      "median": 284.1157017817934,
+      "max": 284.16945739025186
+     },
+     "ttft_ms": {
+      "min": 59.434440000018185,
+      "median": 61.06788499994309,
+      "max": 61.490145999982815
+     },
+     "completion_tokens": [
+      4096,
+      4096,
+      4096
+     ],
+     "prompt_tokens": 26,
+     "finish_reasons": [
+      "length",
+      "length",
+      "length"
+     ],
+     "reasoning_chars": [
+      0,
+      0,
+      0
+     ],
+     "runs_identical_text": true,
+     "runs": [
+      {
+       "completion_tokens": 4096,
+       "prompt_tokens": 26,
+       "finish_reason": "length",
+       "ttft_s": 0.059434440000018185,
+       "decode_window_s": 14.354223316000002,
+       "decode_tps": 285.3515588986535,
+       "e2e_tps": 284.16945739025186,
+       "total_s": 14.413934691000009,
+       "content_chunks": 1114,
+       "reasoning_chars": 0
+      },
+      {
+       "completion_tokens": 4096,
+       "prompt_tokens": 26,
+       "finish_reason": "length",
+       "ttft_s": 0.061490145999982815,
+       "decode_window_s": 14.355047986000045,
+       "decode_tps": 285.3351659983777,
+       "e2e_tps": 284.10493072637274,
+       "total_s": 14.417208422000044,
+       "content_chunks": 1114,
+       "reasoning_chars": 0
+      },
+      {
+       "completion_tokens": 4096,
+       "prompt_tokens": 26,
+       "finish_reason": "length",
+       "ttft_s": 0.06106788499994309,
+       "decode_window_s": 14.355218561000015,
+       "decode_tps": 285.33177552085033,
+       "e2e_tps": 284.1157017817934,
+       "total_s": 14.416661853999926,
+       "content_chunks": 1114,
+       "reasoning_chars": 0
+      }
+     ],
+     "common_prefix_chars_with_vllm_reference": 657,
+     "chars": 10787,
+     "vllm_reference_chars": 10751
+    }
+   },
+   "startup_s": 136.9323832988739,
+   "log_highlights": [
+    "Flax classes are deprecated and will be removed in Diffusers v1.0.0. We recommend migrating to PyTorch classes or pinning your version of Diffusers.",
+    "Flax classes are deprecated and will be removed in Diffusers v1.0.0. We recommend migrating to PyTorch classes or pinning your version of Diffusers.",
+    "[2026-11-26 14:05:49] Use flashinfer_trtllm as MoE runner backend on sm100 for Qwen3_5ForConditionalGeneration",
+    "[2026-11-26 14:05:50] server_args={'model_path': 'Qwen/Qwen3.8-27B', 'tokenizer_path': 'Qwen/Qwen3.8-27B', 'tokenizer_mode': 'auto', 'tokenizer_backend': 'huggingface', 'tokenizer_worker_num': 1, 'detokenizer_worker_num': 1, 'skip_tokenizer_init': False, 'load_format': 'auto', 'model_loader_extra_config': '{}', 'trust_remote_code': False, 'context_length': None, 'is_embedding': False, 'enable_multimodal': None, 'revision': None, 'model_impl': 'auto', 'model_config_parser': 'auto', 'json_model_override_args': '{}', 'dtype': 'auto', 'quantization': None, 'quantization_param_path': None, 'kv_cache_dtype': 'fp8_e4m3', 'enable_fp32_lm_head': False, 'modelopt_quant': None, 'modelopt_checkpoint_restore_path': None, 'modelopt_checkpoint_save_path': None, 'modelopt_export_path': None, 'quantize_and_serve': False, 'rl_quant_profile': None, 'enable_tf32_matmul': False, 'mem_fraction_static': 0.8729787499999999, 'max_running_requests': 48, 'max_queued_requests': None, 'max_total_tokens': None, 'chunked_prefill_size': 2048, 'prefill_decode_interval': 0, 'enable_dynamic_chunking': False, 'max_prefill_tokens': 16384, 'prefill_max_requests': None, 'schedule_policy': 'fcfs', 'enable_priority_scheduling': False, 'disable_priority_preemption': False, 'default_priority_value': None, 'abort_on_priority_when_disabled': False, 'schedule_low_priority_values_first': False, 'priority_scheduling_preemption_threshold': 10, 'retraction_policy': 'length', 'schedule_conservativeness': 1.0, 'page_size': 64, 'c128_page_size': 16, 'swa_full_tokens_ratio': 0.8, 'disable_hybrid_swa_memory': False, 'radix_eviction_policy': 'lru', 'radix_eviction_policy_config': None, 'prefill_only_disable_kv_cache': False, 'disable_radix_cache': False, 'enable_page_major_kv_layout': False, 'enable_unified_memory': False, 'disable_chunked_prefix_cache': False, 'disable_overlap_schedule': False, 'num_continuous_decode_steps': 1, 'scheduler_recv_interval': 1, 'enable_mixed_chunk': False, 'nccl_port': None, 'dist_timeout': None, 'dist_init_addr': None, 'gated_launch_port': None, 'nnodes': 1, 'node_rank': 0, 'tp_size': 1, 'dcp_size': 1, 'pp_size': 1, 'pp_max_micro_batch_size': None, 'pp_async_batch_depth': 0, 'dp_size': 1, 'attn_dp_size': 1, 'load_balance_method': 'round_robin', 'attn_cp_size': 1, 'moe_dp_size': 1, 'dwdp_size': 1, 'dcp_comm_backend': 'ag_rs', 'dcp_replicate_q_proj': None, 'enable_prefill_cp': False, 'cp_strategy': None, 'enable_dsa_cache_layer_split': False, 'enable_cp_decode_attn_tp': False, 'enable_kv_cache_sharding': False, 'enable_dp_attention': False, 'enable_dp_attention_local_control_broadcast': False, 'enable_dp_lm_head': False, 'enable_tp_lm_head_all_to_all': False, 'enable_attn_tp_input_scattered': False, 'enable_shared_experts_attn_tp': False, 'shared_experts_tp_size': None, 'enable_dense_mlp_attn_tp': False, 'enable_layernorm_sp': False, 'disable_attn_tp_gather': False, 'enable_p2p_check': False, 'device': 'cuda', 'base_gpu_id': 0, 'gpu_id_step': 1, 'random_seed': 975940491, ",
+    "[2026-11-26 14:06:09] Multimodal attention backend not set. Use fa4.",
+    "[2026-11-26 14:06:09] Using fa4 as multimodal attention backend.",
+    "[2026-11-26 14:06:40] Linear attention kernel backend: decode=triton, prefill=triton, verify=triton",
+    "[2026-11-26 14:06:40] Using hybrid linear attention backend for hybrid GDN models.",
+    "[2026-11-26 14:06:40] Linear attention kernel backend: decode=triton, prefill=triton, verify=triton",
+    "[2026-11-26 14:06:40] Using hybrid linear attention backend for hybrid GDN models.",
+    "[2026-11-26 14:06:53] Capture target prefill CUDA graph begin. backend=breakable, num_tokens=[4, 8, 12, 16, 20, 24, 28, 32, 48, 64, 80, 96, 112, 128, 144, 160, 176, 192, 208, 224, 240, 256, 288, 320, 352, 384, 416, 448, 480, 512, 576, 640, 704, 768, 832, 896, 960, 1024, 1280, 1536, 1792, 2048], avail mem=23.07 GB",
+    "[2026-11-26 14:07:09] Capture target verify CUDA graph begin. backend=full, num_tokens_per_req=4, avail mem=21.95 GB",
+    "[2026-11-26 14:07:23] Capture draft prefill CUDA graph begin. backend=breakable, num_tokens=[4, 8, 12, 16, 20, 24, 28, 32, 48, 64, 80, 96, 112, 128, 144, 160, 176, 192, 208, 224, 240, 256, 288, 320, 352, 384, 416, 448, 480, 512, 576, 640, 704, 768, 832, 896, 960, 1024, 1280, 1536, 1792, 2048], avail mem=21.88 GB",
+    "[2026-11-26 14:07:25] Capture draft decode CUDA graph begin. backend=full, num_tokens_per_req=1, bs=[1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 35], avail mem=21.76 GB",
+    "[2026-11-26 14:07:28] Capture draft extend CUDA graph begin. backend=full, num_tokens_per_req=4, bs=[1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 35], avail mem=21.72 GB",
+    "[2026-11-26 14:07:47] Decode batch, #running-req: 1, #full token: 192, full token usage: 0.00, mamba num: 3, mamba usage: 0.02, accept len: 3.90, accept rate: 0.97, cuda graph: True, gen throughput (token/s): 9.45, #queue-req: 0",
+    "[2026-11-26 14:07:48] Decode batch, #running-req: 1, #full token: 320, full token usage: 0.00, mamba num: 3, mamba usage: 0.02, accept len: 3.55, accept rate: 0.85, cuda graph: True, gen throughput (token/s): 275.30, #queue-req: 0",
+    "[2026-11-26 14:07:48] Decode batch, #running-req: 1, #full token: 512, full token usage: 0.00, mamba num: 3, mamba usage: 0.02, accept len: 3.77, accept rate: 0.93, cuda graph: True, gen throughput (token/s): 292.99, #queue-req: 0",
+    "[2026-11-26 14:07:49] Decode batch, #running-req: 1, #full token: 640, full token usage: 0.00, mamba num: 3, mamba usage: 0.02, accept len: 3.95, accept rate: 0.98, cuda graph: True, gen throughput (token/s): 306.65, #queue-req: 0",
+    "[2026-11-26 14:07:49] Decode batch, #running-req: 1, #full token: 832, full token usage: 0.00, mamba num: 3, mamba usage: 0.02, accept len: 3.67, accept rate: 0.89, cuda graph: True, gen throughput (token/s): 285.42, #queue-req: 0",
+    "[2026-11-26 14:07:50] Decode batch, #running-req: 1, #full token: 960, full token usage: 0.00, mamba num: 3, mamba usage: 0.02, accept len: 3.67, accept rate: 0.89, cuda graph: True, gen throughput (token/s): 285.40, #queue-req: 0",
+    "[2026-11-26 14:07:50] Decode batch, #running-req: 1, #full token: 1088, full token usage: 0.00, mamba num: 3, mamba usage: 0.02, accept len: 3.70, accept rate: 0.90, cuda graph: True, gen throughput (token/s): 287.32, #queue-req: 0",
+    "[2026-11-26 14:07:51] Decode batch, #running-req: 1, #full token: 1216, full token usage: 0.00, mamba num: 3, mamba usage: 0.02, accept len: 3.73, accept rate: 0.91, cuda graph: True, gen throughput (token/s): 288.98, #queue-req: 0",
+    "[2026-11-26 14:07:51] Decode batch, #running-req: 1, #full token: 1408, full token usage: 0.00, mamba num: 3, mamba usage: 0.02, accept len: 3.85, accept rate: 0.95, cuda graph: True, gen throughput (token/s): 298.90, #queue-req: 0",
+    "[2026-11-26 14:07:52] Decode batch, #running-req: 1, #full token: 1536, full token usage: 0.00, mamba num: 3, mamba usage: 0.02, accept len: 3.77, accept rate: 0.93, cuda graph: True, gen throughput (token/s): 293.20, #queue-req: 0",
+    "[2026-11-26 14:07:52] Decode batch, #running-req: 1, #full token: 1728, full token usage: 0.00, mamba num: 3, mamba usage: 0.02, accept len: 3.60, accept rate: 0.87, cuda graph: True, gen throughput (token/s): 279.56, #queue-req: 0",
+    "[2026-11-26 14:07:53] Decode batch, #running-req: 1, #full token: 1856, full token usage: 0.00, mamba num: 3, mamba usage: 0.02, accept len: 3.85, accept rate: 0.95, cuda graph: True, gen throughput (token/s): 298.49, #queue-req: 0",
+    "[2026-11-26 14:07:53] Decode batch, #running-req: 1, #full token: 1984, full token usage: 0.00, mamba num: 3, mamba usage: 0.02, accept len: 3.42, accept rate: 0.81, cuda graph: True, gen throughput (token/s): 266.02, #queue-req: 0",
+    "[2026-11-26 14:07:54] Decode batch, #running-req: 1, #full token: 2112, full token usage: 0.00, mamba num: 3, mamba usage: 0.02, accept len: 3.42, accept rate: 0.81, cuda graph: True, gen throughput (token/s): 265.95, #queue-req: 0",
+    "[2026-11-26 14:07:54] Decode batch, #running-req: 1, #full token: 2240, full token usage: 0.00, mamba num: 3, mamba usage: 0.02, accept len: 3.42, accept rate: 0.81, cuda graph: True, gen throughput (token/s): 265.84, #queue-req: 0",
+    "[2026-11-26 14:07:55] Decode batch, #running-req: 1, #full token: 2432, full token usage: 0.00, mamba num: 3, mamba usage: 0.02, accept len: 3.65, accept rate: 0.88, cuda graph: True, gen throughput (token/s): 283.25, #queue-req: 0",
+    "[2026-11-26 14:07:55] Decode batch, #running-req: 1, #full token: 2560, full token usage: 0.00, mamba num: 3, mamba usage: 0.02, accept len: 3.92, accept rate: 0.97, cuda graph: True, gen throughput (token/s): 304.69, #queue-req: 0",
+    "[2026-11-26 14:07:56] Decode batch, #running-req: 1, #full token: 2688, full token usage: 0.00, mamba num: 3, mamba usage: 0.02, accept len: 3.70, accept rate: 0.90, cuda graph: True, gen throughput (token/s): 287.10, #queue-req: 0",
+    "[2026-11-26 14:07:57] Decode batch, #running-req: 1, #full token: 2880, full token usage: 0.00, mamba num: 3, mamba usage: 0.02, accept len: 3.62, accept rate: 0.88, cuda graph: True, gen throughput (token/s): 281.25, #queue-req: 0",
+    "[2026-11-26 14:07:57] Decode batch, #running-req: 1, #full token: 3008, full token usage: 0.00, mamba num: 3, mamba usage: 0.02, accept len: 3.73, accept rate: 0.91, cuda graph: True, gen throughput (token/s): 288.97, #queue-req: 0",
+    "[2026-11-26 14:07:58] Decode batch, #running-req: 1, #full token: 3136, full token usage: 0.00, mamba num: 3, mamba usage: 0.02, accept len: 3.40, accept rate: 0.80, cuda graph: True, gen throughput (token/s): 263.70, #queue-req: 0",
+    "[2026-11-26 14:07:58] Decode batch, #running-req: 1, #full token: 3264, full token usage: 0.00, mamba num: 3, mamba usage: 0.02, accept len: 3.48, accept rate: 0.82, cuda graph: True, gen throughput (token/s): 269.44, #queue-req: 0",
+    "[2026-11-26 14:07:59] Decode batch, #running-req: 1, #full token: 3392, full token usage: 0.00, mamba num: 3, mamba usage: 0.02, accept len: 3.40, accept rate: 0.80, cuda graph: True, gen throughput (token/s): 263.57, #queue-req: 0",
+    "[2026-11-26 14:07:59] Decode batch, #running-req: 1, #full token: 3584, full token usage: 0.00, mamba num: 3, mamba usage: 0.02, accept len: 3.60, accept rate: 0.87, cuda graph: True, gen throughput (token/s): 279.10, #queue-req: 0",
+    "[2026-11-26 14:08:00] Decode batch, #running-req: 1, #full token: 3712, full token usage: 0.00, mamba num: 3, mamba usage: 0.02, accept len: 3.55, accept rate: 0.85, cuda graph: True, gen throughput (token/s): 275.09, #queue-req: 0",
+    "[2026-11-26 14:08:38] Decode batch, #running-req: 1, #full token: 2496, full token usage: 0.00, mamba num: 3, mamba usage: 0.02, accept len: 3.73, accept rate: 0.91, cuda graph: True, gen throughput (token/s): 289.09, #queue-req: 0",
+    "[2026-11-26 14:08:39] Decode batch, #running-req: 1, #full token: 2624, full token usage: 0.00, mamba num: 3, mamba usage: 0.02, accept len: 3.83, accept rate: 0.94, cuda graph: True, gen throughput (token/s): 296.88, #queue-req: 0",
+    "[2026-11-26 14:08:39] Decode batch, #running-req: 1, #full token: 2752, full token usage: 0.00, mamba num: 3, mamba usage: 0.02, accept len: 3.75, accept rate: 0.92, cuda graph: True, gen throughput (token/s): 290.97, #queue-req: 0",
+    "[2026-11-26 14:08:40] Decode batch, #running-req: 1, #full token: 2944, full token usage: 0.00, mamba num: 3, mamba usage: 0.02, accept len: 3.60, accept rate: 0.87, cuda graph: True, gen throughput (token/s): 279.27, #queue-req: 0",
+    "[2026-11-26 14:08:40] Decode batch, #running-req: 1, #full token: 3072, full token usage: 0.00, mamba num: 3, mamba usage: 0.02, accept len: 3.73, accept rate: 0.91, cuda graph: True, gen throughput (token/s): 289.01, #queue-req: 0",
+    "[2026-11-26 14:08:41] Decode batch, #running-req: 1, #full token: 3200, full token usage: 0.00, mamba num: 3, mamba usage: 0.02, accept len: 3.38, accept rate: 0.79, cuda graph: True, gen throughput (token/s): 261.71, #queue-req: 0",
+    "[2026-11-26 14:08:42] Decode batch, #running-req: 1, #full token: 3328, full token usage: 0.00, mamba num: 3, mamba usage: 0.02, accept len: 3.40, accept rate: 0.80, cuda graph: True, gen throughput (token/s): 263.57, #queue-req: 0",
+    "[2026-11-26 14:08:42] Decode batch, #running-req: 1, #full token: 3456, full token usage: 0.00, mamba num: 3, mamba usage: 0.02, accept len: 3.38, accept rate: 0.79, cuda graph: True, gen throughput (token/s): 261.56, #queue-req: 0",
+    "[2026-11-26 14:08:43] Decode batch, #running-req: 1, #full token: 3584, full token usage: 0.00, mamba num: 3, mamba usage: 0.02, accept len: 3.58, accept rate: 0.86, cuda graph: True, gen throughput (token/s): 277.13, #queue-req: 0",
+    "[2026-11-26 14:08:43] Decode batch, #running-req: 1, #full token: 3776, full token usage: 0.00, mamba num: 3, mamba usage: 0.02, accept len: 3.67, accept rate: 0.89, cuda graph: True, gen throughput (token/s): 284.79, #queue-req: 0",
+    "[2026-11-26 14:08:44] Decode batch, #running-req: 1, #full token: 3904, full token usage: 0.00, mamba num: 3, mamba usage: 0.02, accept len: 4.00, accept rate: 1.00, cuda graph: True, gen throughput (token/s): 309.93, #queue-req: 0",
+    "[2026-11-26 14:08:44] Decode batch, #running-req: 1, #full token: 4096, full token usage: 0.00, mamba num: 3, mamba usage: 0.02, accept len: 3.77, accept rate: 0.93, cuda graph: True, gen throughput (token/s): 292.62, #queue-req: 0"
+   ]
+  }
+ ]
+}

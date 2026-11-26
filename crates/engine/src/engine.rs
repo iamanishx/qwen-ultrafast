@@ -18,6 +18,8 @@ pub const MAXB: usize = 8;
 const ROWS: usize = 2 * MAXB;
 /// Candidates the device returns per row.
 pub const TOPK: usize = 64;
+/// Candidate slots per row of the one-pass top-k kernel.
+const TOPK_CAP: usize = 255;
 /// Counters available to the GEMM launches of a step.
 const CLAIMS: usize = 4096;
 const GDN_SMEM: u32 = 104 * 1024;
@@ -82,6 +84,7 @@ pub struct Engine {
     logits: DevBuf,
     top_val: DevBuf,
     top_idx: DevBuf,
+    top_cand: DevBuf,
     mx: DevBuf,
     draft_val: DevBuf,
     draft_idx: DevBuf,
@@ -158,6 +161,7 @@ impl Engine {
             logits: fbuf(ROWS, c.vocab_size)?,
             top_val: fbuf(MAXB, TOPK)?,
             top_idx: DevBuf::zeroed(MAXB * TOPK * 4)?,
+            top_cand: DevBuf::zeroed(MAXB * (2 + 2 * TOPK_CAP) * 4)?,
             mx: fbuf(ROWS, h)?,
             draft_val: fbuf(1, MAXB)?,
             draft_idx: DevBuf::zeroed(MAXB * 4)?,
@@ -481,6 +485,39 @@ impl Engine {
         let c = &self.model.cfg;
         let k = k.clamp(1, TOPK);
         self.lm_head(&self.model.lm_head, self.main_stream())?;
+        if k > 1 {
+            // One pass that returns a superset of the top k; sorted here.
+            const W: usize = 2 + 2 * TOPK_CAP;
+            self.k.topk_cand.launch(
+                (rows as u32, 1),
+                1024,
+                0,
+                &[
+                    Arg::P(self.logits.ptr()),
+                    Arg::P(self.top_cand.ptr()),
+                    Arg::I(c.vocab_size as i32),
+                    Arg::I(k as i32),
+                    Arg::I(TOPK_CAP as i32),
+                ],
+            )?;
+            let mut raw = vec![0i32; rows * W];
+            self.top_cand.read(0, &mut raw)?;
+            if raw.chunks(W).all(|r| (k..=TOPK_CAP).contains(&(r[0] as usize))) {
+                return Ok(raw
+                    .chunks(W)
+                    .map(|r| {
+                        let mut cands: Vec<(u32, f32)> = r[2..2 + 2 * r[0] as usize]
+                            .chunks(2)
+                            .map(|e| (e[1] as u32, f32::from_bits(e[0] as u32)))
+                            .collect();
+                        cands.sort_by(|a, b| b.1.total_cmp(&a.1).then(a.0.cmp(&b.0)));
+                        cands.truncate(k);
+                        cands
+                    })
+                    .collect());
+            }
+            // More ties than slots: fall through to the exact selection kernel.
+        }
         self.k.topk.launch(
             (rows as u32, 1),
             1024,

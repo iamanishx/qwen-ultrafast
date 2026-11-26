@@ -548,3 +548,70 @@ extern "C" __global__ void topk(const float* __restrict__ logits, float* __restr
         __syncthreads();
     }
 }
+
+// Candidates for the top `k` of each row in one pass plus one filtered pass: the k-th best of
+// the 1024 per-thread maxima is a lower bound on the k-th best logit, so every top-k token is
+// "not worse" than it, and few others are. Row m of `out` is [count, 0, (value bits, id) x cap];
+// a count above `cap` means the list is incomplete. Needs 1024 threads and k <= 1024.
+extern "C" __global__ void topk_cand(const float* __restrict__ logits, int* __restrict__ out, int vocab, int k,
+                                     int cap) {
+    __shared__ float sv[1024];
+    __shared__ int si[1024];
+    __shared__ float thr_v;
+    __shared__ int thr_i;
+    __shared__ int count;
+    const int m = blockIdx.x, tid = threadIdx.x;
+    const int stride = blockDim.x;
+    const float* lg = logits + (size_t)m * vocab;
+    int* row = out + (size_t)m * (2 + 2 * cap);
+    float best_v = -INFINITY;
+    int best_i = 0x7fffffff;
+    for (int i0 = tid; i0 < vocab; i0 += SCAN * stride) {
+        float vals[SCAN];
+        for (int u = 0; u < SCAN; ++u) {
+            const int i = i0 + u * stride;
+            vals[u] = i < vocab ? lg[i] : -INFINITY;
+        }
+        for (int u = 0; u < SCAN; ++u) {
+            const int i = i0 + u * stride;
+            if (i < vocab && better(vals[u], i, best_v, best_i)) {
+                best_v = vals[u];
+                best_i = i;
+            }
+        }
+    }
+    sv[tid] = best_v;
+    si[tid] = best_i;
+    if (tid == 0) count = 0;
+    __syncthreads();
+    int rank = 0;
+    for (int j = 0; j < stride; ++j) rank += better(sv[j], si[j], best_v, best_i) ? 1 : 0;
+    if (rank == k - 1) {
+        thr_v = best_v;
+        thr_i = best_i;
+    }
+    __syncthreads();
+    const float tv = thr_v;
+    const int ti = thr_i;
+    for (int i0 = tid; i0 < vocab; i0 += SCAN * stride) {
+        float vals[SCAN];
+        for (int u = 0; u < SCAN; ++u) {
+            const int i = i0 + u * stride;
+            vals[u] = i < vocab ? lg[i] : -INFINITY;
+        }
+        for (int u = 0; u < SCAN; ++u) {
+            const int i = i0 + u * stride;
+            if (i >= vocab || better(tv, ti, vals[u], i)) continue;
+            const int slot = atomicAdd(&count, 1);
+            if (slot < cap) {
+                row[2 + 2 * slot] = __float_as_int(vals[u]);
+                row[3 + 2 * slot] = i;
+            }
+        }
+    }
+    __syncthreads();
+    if (tid == 0) {
+        row[0] = count;
+        row[1] = 0;
+    }
+}

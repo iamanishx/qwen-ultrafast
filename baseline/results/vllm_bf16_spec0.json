@@ -1,0 +1,154 @@
+{
+ "model": "Qwen/Qwen3.8-27B",
+ "env": {
+  "gpu": "NVIDIA B200, 183359 MiB, 620.70.06",
+  "pip": [
+   "tokenizers                               0.23.3",
+   "torch                                    2.13.0",
+   "transformers                             5.24.1",
+   "vllm                                     0.30.0"
+  ]
+ },
+ "prompt": "implement the tetris game. output HTML code directly - no explanation.",
+ "max_tokens": 4096,
+ "rust_frontend": true,
+ "configs": [
+  {
+   "spec_tokens": 0,
+   "cmd": "vllm serve Qwen/Qwen3.8-27B --host 127.0.0.1 --port 8000 --served-model-name qwen --tensor-parallel-size 1 --enable-auto-tool-choice --tool-call-parser qwen3_coder --reasoning-parser qwen3 --mm-encoder-tp-mode data",
+   "results": {
+    "greedy": {
+     "params": {
+      "temperature": 0
+     },
+     "decode_tps": {
+      "min": 93.48080525176033,
+      "median": 93.48092988665155,
+      "max": 93.4915338079292
+     },
+     "e2e_tps": {
+      "min": 93.37430190100031,
+      "median": 93.37543640301922,
+      "max": 93.39321905668675
+     },
+     "ttft_ms": {
+      "min": 45.91516800002182,
+      "median": 49.23773299998402,
+      "max": 49.74954200002912
+     },
+     "completion_tokens": [
+      4096,
+      4096,
+      4096
+     ],
+     "prompt_tokens": 26,
+     "finish_reasons": [
+      "length",
+      "length",
+      "length"
+     ],
+     "reasoning_chars": [
+      0,
+      0,
+      0
+     ],
+     "runs_identical_text": true,
+     "spec_metrics_delta": {},
+     "runs": [
+      {
+       "completion_tokens": 4096,
+       "prompt_tokens": 26,
+       "finish_reason": "length",
+       "ttft_s": 0.04974954200002912,
+       "decode_window_s": 43.81648177899996,
+       "decode_tps": 93.48080525176033,
+       "e2e_tps": 93.37430190100031,
+       "total_s": 43.866459150000026,
+       "content_chunks": 4097,
+       "reasoning_chars": 0
+      },
+      {
+       "completion_tokens": 4096,
+       "prompt_tokens": 26,
+       "finish_reason": "length",
+       "ttft_s": 0.04923773299998402,
+       "decode_window_s": 43.81642335999999,
+       "decode_tps": 93.48092988665155,
+       "e2e_tps": 93.37543640301922,
+       "total_s": 43.865926177000006,
+       "content_chunks": 4097,
+       "reasoning_chars": 0
+      },
+      {
+       "completion_tokens": 4096,
+       "prompt_tokens": 26,
+       "finish_reason": "length",
+       "ttft_s": 0.04591516800002182,
+       "decode_window_s": 43.81145364899993,
+       "decode_tps": 93.4915338079292,
+       "e2e_tps": 93.39321905668675,
+       "total_s": 43.85757382999998,
+       "content_chunks": 4097,
+       "reasoning_chars": 0
+      }
+     ]
+    }
+   },
+   "startup_s": 336.20892810821533,
+   "reference": {
+    "token_ids_len": 4096,
+    "token_ids_source": "return_token_ids (stream)",
+    "completion_tokens": 4096
+   },
+   "log_highlights": [
+    "INFO 11-26 13:43:46 [api_utils.py:286] non-default args: {'model_tag': 'Qwen/Qwen3.8-27B', 'api_server_count': 1, 'enable_auto_tool_choice': True, 'tool_call_parser': 'qwen3_coder', 'host': '127.0.0.1', 'model': 'Qwen/Qwen3.8-27B', 'served_model_name': ['qwen'], 'reasoning_parser': 'qwen3', 'mm_encoder_tp_mode': 'data'}",
+    "INFO 11-26 13:43:58 [model.py:2030] Using max model len 262144",
+    "INFO 11-26 13:44:00 [utils.py:409] Launching Rust frontend: /usr/local/lib/python3.12/site-packages/vllm/vllm-rs frontend --listen-fd 14 --input-address ipc:///tmp/136543e7-be6e-4c10-bd33-3f7dfef4aca7 --output-address ipc:///tmp/7b2a0e65-9590-40bc-af4a-bbd812a7f61c --engine-start-index 0 --engine-count 1 --data-parallel-size 1 --args-json {\"enable_auto_tool_choice\": true, \"engine_ready_timeout_secs\": 600, \"host\": \"127.0.0.1\", \"http_timeout_keep_alive\": 5, \"mm_encoder_tp_mode\": \"data\", \"model\": \"Qwen/Qwen3.8-27B\", \"model_tag\": \"Qwen/Qwen3.8-27B\", \"reasoning_parser\": \"qwen3\", \"served_model_name\": [\"qwen\"], \"structured_outputs_config\": {\"backend\": \"auto\", \"disable_additional_properties\": false, \"disable_any_whitespace\": false, \"enable_in_reasoning\": false, \"reasoning_parser\": \"qwen3\", \"reasoning_parser_plugin\": \"\"}, \"tool_call_parser\": \"qwen3_coder\"}",
+    "\u001b[0;36m(RustFrontend pid=133)\u001b[0m \u001b[33mWARNING\u001b[0m \u001b[90m11-26 13:44:01\u001b[0m \u001b[90m[unsupported.rs:67]\u001b[0m argument 'structured_outputs_config' currently has no effect in Rust frontend, ignoring",
+    "\u001b[0;36m(RustFrontend pid=133)\u001b[0m \u001b[33mWARNING\u001b[0m \u001b[90m11-26 13:44:01\u001b[0m \u001b[90m[unsupported.rs:67]\u001b[0m argument 'enable_auto_tool_choice' currently has no effect in Rust frontend, ignoring",
+    "\u001b[0;36m(RustFrontend pid=133)\u001b[0m \u001b[32mINFO\u001b[0m \u001b[90m11-26 13:44:01\u001b[0m \u001b[90m[hf.rs:227]\u001b[0m loading tokenizer with fastokens \u001b[3mpath\u001b[0m\u001b[2m=\u001b[0m/cache/hub/models--Qwen--Qwen3.8-27B/snapshots/37561816e66b5b9153b1b64c10968c18c1e6f4a0/tokenizer.json",
+    "\u001b[0;36m(RustFrontend pid=133)\u001b[0m \u001b[32mINFO\u001b[0m \u001b[90m11-26 13:44:02\u001b[0m \u001b[90m[hf/mod.rs:70]\u001b[0m loaded text backend with Hugging Face model files \u001b[3mmodel_id\u001b[0m\u001b[2m=\u001b[0m\"Qwen/Qwen3.8-27B\"",
+    "\u001b[0;36m(RustFrontend pid=133)\u001b[0m \u001b[32mINFO\u001b[0m \u001b[90m11-26 13:44:02\u001b[0m \u001b[90m[hf/mod.rs:115]\u001b[0m loaded dedicated chat template file, overriding tokenizer_config chat_template \u001b[3mpath\u001b[0m\u001b[2m=\u001b[0m/cache/hub/models--Qwen--Qwen3.8-27B/snapshots/37561816e66b5b9153b1b64c10968c18c1e6f4a0/chat_template.jinja",
+    "\u001b[0;36m(RustFrontend pid=133)\u001b[0m \u001b[32mINFO\u001b[0m \u001b[90m11-26 13:44:02\u001b[0m \u001b[90m[hf.rs:81]\u001b[0m loaded chat backend with Hugging Face model files \u001b[3mmodel_id\u001b[0m\u001b[2m=\u001b[0m\"Qwen/Qwen3.8-27B\" \u001b[3mmodel_type\u001b[0m\u001b[2m=\u001b[0m\"qwen3_5\" \u001b[3mrenderer\u001b[0m\u001b[2m=\u001b[0mhf",
+    "\u001b[0;36m(RustFrontend pid=133)\u001b[0m \u001b[32mINFO\u001b[0m \u001b[90m11-26 13:44:02\u001b[0m \u001b[90m[server/src/lib.rs:120]\u001b[0m resolved coordinator mode \u001b[3mengine_count\u001b[0m\u001b[2m=\u001b[0m1 \u001b[3mmodel_is_moe\u001b[0m\u001b[2m=\u001b[0mfalse \u001b[3mcoordinator_mode\u001b[0m\u001b[2m=\u001b[0mNone",
+    "(EngineCore pid=132) INFO 11-26 13:44:09 [core.py:123] Initializing a V1 LLM engine (v0.30.0) with config: model='/__modal/volumes/vo-HfwSaSaoe22EjBJ8NcHXGI/hub/models--Qwen--Qwen3.8-27B/snapshots/37561816e66b5b9153b1b64c10968c18c1e6f4a0', speculative_config=None, tokenizer='/__modal/volumes/vo-HfwSaSaoe22EjBJ8NcHXGI/hub/models--Qwen--Qwen3.8-27B/snapshots/37561816e66b5b9153b1b64c10968c18c1e6f4a0', skip_tokenizer_init=False, tokenizer_mode=auto, revision=None, tokenizer_revision=None, trust_remote_code=False, dtype=torch.bfloat16, max_seq_len=262144, download_dir=None, load_format=auto, tensor_parallel_size=1, pipeline_parallel_size=1, data_parallel_size=1, decode_context_parallel_size=1, dcp_comm_backend=ag_rs, disable_custom_all_reduce=False, quantization=None, quantization_config=None, enforce_eager=False, enable_return_routed_experts=False, kv_cache_dtype=auto, device_config=cuda, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser='qwen3', reasoning_parser_plugin='', enable_in_reasoning=False), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None, per_request_spec_decode_metrics='none', kv_cache_metrics=False, kv_cache_metrics_sample=0.01, cudagraph_metrics=False, enable_layerwise_nvtx_tracing=False, enable_mfu_metrics=False, enable_mm_processor_stats=False, enable_logging_iteration_details=False, jit_monitor_mode='warn', jit_monitor_verbose=False), seed=0, served_model_name=qwen, enable_prefix_caching=True, enable_chunked_prefill=True, pooler_config=None, compilation_config={'mode': <CompilationMode.VLLM_COMPILE: 3>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': ['none'], 'ir_enable_torch_wrap': True, 'splitting_ops': ['vllm::unified_attention_with_output', 'vllm::unified_mla_attention_with_output', 'vllm::mamba_mixer2', 'vllm::mamba_mixer', 'vllm::short_conv', 'vllm::qwen4_exp_ple_short_conv', 'vllm::qwen4_exp_qsa_with_output', 'vllm::linear_attention', 'vllm::qwen_gdn_attention_core', 'vllm::qwen_gdn_attention_core_fused_norm_packed', 'vllm::gdn_attention_core_xpu', 'vllm::olmo_hybrid_gdn_full_forward', 'vllm::sparse_attn_indexer', 'vllm::rocm_aiter_sparse_attn_indexer', 'vllm::deepseek_v4_attention', 'vllm::hpc_rope_norm_forward', 'vllm::unified_kv_cache_update', 'vllm::unified_mla_kv_cache_update'], 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'compile_sizes': [], 'compile_ranges_endpoints': [16384], 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.FULL_AND_PIECEWISE: (2, 1)>, 'cudagraph_num_of_warmups': 1, 'cudagraph_capture_sizes': [1, 2, 4, 8, 16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96, 104, 112, 120, 128, 136, 144, 152, 160, 168, 176, 184, 192, 200, 208, 216, 224, 232, 240, 248, 256, 272, 288, 304, 320, 336, 352, 368, 384, 400, 416, 432, 448, 464, 480, 496, 512, 528, 544, 560, 576, 592, 608, 624, 640, 656, 672, 688, 704, 720, 736, 752, 768, 784, 800, 816, 832, 848, 864, 880, 896, 912, 928, 944, 960, 976, 992, 1008, 1024], 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': False, 'pass_config': {'fuse_norm_quant': False, 'fuse_act_quant': False, 'fuse_attn_quant': False, 'enable_sp': False, 'fuse_gemm_comms': False, 'fuse_allreduce_rms': False, 'enable_qk_norm_rope_fusion': False, 'fuse_rope_kvcache_cat_mla': False, 'fuse_act_padding': False, 'fuse_qk_norm_rope_kvcache': False}, 'max_cudagraph_capture_size': 1024, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': False, 'static_all_moe_layers': []}, kernel_config=KernelConfig(ir_op_priority=IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['triton', 'native']), enable_flashinfer_autotune=True, enable_cutedsl_warmup=True, enable_jit_warmup=True, moe_backend='auto', sparse_indexer_topk_backend='auto', linear_backend='auto', linear_backend_per_quant=None)",
+    "(EngineCore pid=132) INFO 11-26 13:44:11 [gpu_worker.py:441] Using V2 Model Runner",
+    "(EngineCore pid=132) INFO 11-26 13:44:22 [cuda.py:597] Using backend AttentionBackendEnum.FLASH_ATTN for vit attention",
+    "(EngineCore pid=132) INFO 11-26 13:44:22 [mm_encoder_attention.py:372] Using AttentionBackendEnum.FLASH_ATTN for MMEncoderAttention.",
+    "(EngineCore pid=132) INFO 11-26 13:44:22 [qwen_gdn_linear_attn.py:176] Using FlashInfer GDN prefill kernel (requested=auto, head_k_dim=128).",
+    "(EngineCore pid=132) INFO 11-26 13:44:23 [cuda.py:538] Using FLASHINFER attention backend out of potential backends: ['FLASHINFER', 'FLASH_ATTN', 'TRITON_ATTN', 'FLEX_ATTENTION'].",
+    "(EngineCore pid=132) INFO 11-26 13:44:54 [topk_topp_sampler.py:78] Using FlashInfer for top-p & top-k sampling.",
+    "(EngineCore pid=132) INFO 11-26 13:44:54 [utils.py:320] Using LBHNC KV cache layout.",
+    "(EngineCore pid=132) INFO 11-26 13:45:20 [backends.py:1094] Using cache directory: /root/.cache/vllm/torch_compile_cache/6786204851/rank_0_0/backbone for vLLM's torch.compile",
+    "(EngineCore pid=132) INFO 11-26 13:45:54 [flashinfer.py:909] FlashInfer resolved query dtypes: prefill=torch.bfloat16, decode=torch.bfloat16, decode_backend=trtllm-gen, kv_cache_dtype=torch.bfloat16, arch=sm100",
+    "Capturing CUDA graphs (PIECEWISE):   0%|          | 0/83 [00:00<?, ?it/s](EngineCore pid=132) WARNING 11-26 13:45:55 [flashinfer.py:723] Using TRTLLM prefill attention (auto-detected).",
+    "(EngineCore pid=132) INFO 11-26 13:47:19 [kernel_warmup.py:438] Using FlashInfer autotune cache file: /root/.cache/vllm/flashinfer_autotune_cache/0.6.18.post1/100a/b6082a77d6d02db4f9c855195400ab0bc3936ae2f2c3d99e0b69220864021f5c/autotune_configs.json",
+    "\u001b[0;36m(RustFrontend pid=133)\u001b[0m \u001b[32mINFO\u001b[0m \u001b[90m11-26 13:49:07\u001b[0m \u001b[90m[transport.rs:371]\u001b[0m bootstrapped engines connected \u001b[3mengine_count\u001b[0m\u001b[2m=\u001b[0m1",
+    "\u001b[0;36m(RustFrontend pid=133)\u001b[0m \u001b[32mINFO\u001b[0m \u001b[90m11-26 13:49:07\u001b[0m \u001b[90m[routes.rs:105]\u001b[0m scale-out endpoints are disabled; pass --enable-scale-out to enable them",
+    "\u001b[0;36m(RustFrontend pid=133)\u001b[0m \u001b[32mINFO\u001b[0m \u001b[90m11-26 13:49:07\u001b[0m \u001b[90m[server/src/lib.rs:219]\u001b[0m starting vLLM server \u001b[3mmodel\u001b[0m\u001b[2m=\u001b[0m\"qwen\"",
+    "\u001b[0;36m(RustFrontend pid=133)\u001b[0m \u001b[32mINFO\u001b[0m \u001b[90m11-26 13:49:07\u001b[0m \u001b[90m[server/src/lib.rs:331]\u001b[0m OpenAI server is ready to accept requests \u001b[3mbind_address\u001b[0m\u001b[2m=\u001b[0m\"127.0.0.1:8000\" \u001b[3mscheme\u001b[0m\u001b[2m=\u001b[0m\"http\" \u001b[3mmodel\u001b[0m\u001b[2m=\u001b[0m\"qwen\"",
+    "\u001b[0;36m(RustFrontend pid=133)\u001b[0m \u001b[32mINFO\u001b[0m \u001b[90m11-26 13:49:08\u001b[0m \u001b[90m[default/mod.rs:163]\u001b[0m chat_completions{\u001b[3mrequest_id\u001b[0m\u001b[2m=\u001b[0mchatcmpl-06acaf46}: using reasoning parser \u001b[3mparser_name\u001b[0m\u001b[2m=\u001b[0m\"qwen3\"",
+    "\u001b[0;36m(RustFrontend pid=133)\u001b[0m \u001b[32mINFO\u001b[0m \u001b[90m11-26 13:49:17\u001b[0m \u001b[90m[log_stats.rs:273]\u001b[0m Avg prompt tput: 2.6 toks/s, Avg generation tput: 84.3 toks/s, Reqs Running: 1, Waiting: 0, GPU KV cache used: 0.2%, Prefix cache hit rate: 0.0%",
+    "\u001b[0;36m(RustFrontend pid=133)\u001b[0m \u001b[32mINFO\u001b[0m \u001b[90m11-26 13:49:27\u001b[0m \u001b[90m[log_stats.rs:273]\u001b[0m Avg prompt tput: 0.0 toks/s, Avg generation tput: 93.6 toks/s, Reqs Running: 1, Waiting: 0, GPU KV cache used: 0.3%, Prefix cache hit rate: 0.0%",
+    "\u001b[0;36m(RustFrontend pid=133)\u001b[0m \u001b[32mINFO\u001b[0m \u001b[90m11-26 13:49:37\u001b[0m \u001b[90m[log_stats.rs:273]\u001b[0m Avg prompt tput: 0.0 toks/s, Avg generation tput: 93.4 toks/s, Reqs Running: 1, Waiting: 0, GPU KV cache used: 0.3%, Prefix cache hit rate: 0.0%",
+    "\u001b[0;36m(RustFrontend pid=133)\u001b[0m \u001b[32mINFO\u001b[0m \u001b[90m11-26 13:49:47\u001b[0m \u001b[90m[log_stats.rs:273]\u001b[0m Avg prompt tput: 0.0 toks/s, Avg generation tput: 93.3 toks/s, Reqs Running: 1, Waiting: 0, GPU KV cache used: 0.4%, Prefix cache hit rate: 0.0%",
+    "\u001b[0;36m(RustFrontend pid=133)\u001b[0m \u001b[32mINFO\u001b[0m \u001b[90m11-26 13:49:57\u001b[0m \u001b[90m[log_stats.rs:273]\u001b[0m Avg prompt tput: 2.6 toks/s, Avg generation tput: 93.1 toks/s, Reqs Running: 1, Waiting: 0, GPU KV cache used: 0.2%, Prefix cache hit rate: 0.0%",
+    "\u001b[0;36m(RustFrontend pid=133)\u001b[0m \u001b[32mINFO\u001b[0m \u001b[90m11-26 13:50:07\u001b[0m \u001b[90m[log_stats.rs:273]\u001b[0m Avg prompt tput: 0.0 toks/s, Avg generation tput: 93.6 toks/s, Reqs Running: 1, Waiting: 0, GPU KV cache used: 0.2%, Prefix cache hit rate: 0.0%",
+    "\u001b[0;36m(RustFrontend pid=133)\u001b[0m \u001b[32mINFO\u001b[0m \u001b[90m11-26 13:50:17\u001b[0m \u001b[90m[log_stats.rs:273]\u001b[0m Avg prompt tput: 0.0 toks/s, Avg generation tput: 93.4 toks/s, Reqs Running: 1, Waiting: 0, GPU KV cache used: 0.3%, Prefix cache hit rate: 0.0%",
+    "\u001b[0;36m(RustFrontend pid=133)\u001b[0m \u001b[32mINFO\u001b[0m \u001b[90m11-26 13:50:27\u001b[0m \u001b[90m[log_stats.rs:273]\u001b[0m Avg prompt tput: 0.0 toks/s, Avg generation tput: 93.4 toks/s, Reqs Running: 1, Waiting: 0, GPU KV cache used: 0.4%, Prefix cache hit rate: 0.0%",
+    "\u001b[0;36m(RustFrontend pid=133)\u001b[0m \u001b[32mINFO\u001b[0m \u001b[90m11-26 13:50:37\u001b[0m \u001b[90m[log_stats.rs:273]\u001b[0m Avg prompt tput: 2.6 toks/s, Avg generation tput: 93.0 toks/s, Reqs Running: 1, Waiting: 0, GPU KV cache used: 0.2%, Prefix cache hit rate: 0.0%",
+    "\u001b[0;36m(RustFrontend pid=133)\u001b[0m \u001b[32mINFO\u001b[0m \u001b[90m11-26 13:50:47\u001b[0m \u001b[90m[log_stats.rs:273]\u001b[0m Avg prompt tput: 0.0 toks/s, Avg generation tput: 93.6 toks/s, Reqs Running: 1, Waiting: 0, GPU KV cache used: 0.2%, Prefix cache hit rate: 0.0%",
+    "\u001b[0;36m(RustFrontend pid=133)\u001b[0m \u001b[32mINFO\u001b[0m \u001b[90m11-26 13:50:57\u001b[0m \u001b[90m[log_stats.rs:273]\u001b[0m Avg prompt tput: 0.0 toks/s, Avg generation tput: 93.5 toks/s, Reqs Running: 1, Waiting: 0, GPU KV cache used: 0.3%, Prefix cache hit rate: 0.0%",
+    "\u001b[0;36m(RustFrontend pid=133)\u001b[0m \u001b[32mINFO\u001b[0m \u001b[90m11-26 13:51:07\u001b[0m \u001b[90m[log_stats.rs:273]\u001b[0m Avg prompt tput: 0.0 toks/s, Avg generation tput: 93.4 toks/s, Reqs Running: 1, Waiting: 0, GPU KV cache used: 0.3%, Prefix cache hit rate: 0.0%",
+    "\u001b[0;36m(RustFrontend pid=133)\u001b[0m \u001b[32mINFO\u001b[0m \u001b[90m11-26 13:51:17\u001b[0m \u001b[90m[log_stats.rs:273]\u001b[0m Avg prompt tput: 0.0 toks/s, Avg generation tput: 93.3 toks/s, Reqs Running: 1, Waiting: 0, GPU KV cache used: 0.4%, Prefix cache hit rate: 0.0%",
+    "\u001b[0;36m(RustFrontend pid=133)\u001b[0m \u001b[32mINFO\u001b[0m \u001b[90m11-26 13:51:27\u001b[0m \u001b[90m[log_stats.rs:273]\u001b[0m Avg prompt tput: 2.6 toks/s, Avg generation tput: 93.3 toks/s, Reqs Running: 1, Waiting: 0, GPU KV cache used: 0.2%, Prefix cache hit rate: 0.0%",
+    "\u001b[0;36m(RustFrontend pid=133)\u001b[0m \u001b[32mINFO\u001b[0m \u001b[90m11-26 13:51:37\u001b[0m \u001b[90m[log_stats.rs:273]\u001b[0m Avg prompt tput: 0.0 toks/s, Avg generation tput: 93.5 toks/s, Reqs Running: 1, Waiting: 0, GPU KV cache used: 0.3%, Prefix cache hit rate: 0.0%",
+    "\u001b[0;36m(RustFrontend pid=133)\u001b[0m \u001b[32mINFO\u001b[0m \u001b[90m11-26 13:51:47\u001b[0m \u001b[90m[log_stats.rs:273]\u001b[0m Avg prompt tput: 0.0 toks/s, Avg generation tput: 93.5 toks/s, Reqs Running: 1, Waiting: 0, GPU KV cache used: 0.3%, Prefix cache hit rate: 0.0%",
+    "\u001b[0;36m(RustFrontend pid=133)\u001b[0m \u001b[32mINFO\u001b[0m \u001b[90m11-26 13:51:57\u001b[0m \u001b[90m[log_stats.rs:273]\u001b[0m Avg prompt tput: 0.0 toks/s, Avg generation tput: 93.4 toks/s, Reqs Running: 1, Waiting: 0, GPU KV cache used: 0.4%, Prefix cache hit rate: 0.0%",
+    "\u001b[0;36m(RustFrontend pid=133)\u001b[0m \u001b[32mINFO\u001b[0m \u001b[90m11-26 13:52:05\u001b[0m \u001b[90m[cmd/src/main.rs:76]\u001b[0m received shutdown signal (SIGTERM), shutting down...",
+    "\u001b[0;36m(RustFrontend pid=133)\u001b[0m \u001b[33mWARNING\u001b[0m \u001b[90m11-26 13:52:05\u001b[0m \u001b[90m[server/src/lib.rs:341]\u001b[0m HTTP graceful shutdown deadline elapsed; aborting server",
+    "\u001b[0;36m(RustFrontend pid=133)\u001b[0m \u001b[33mWARNING\u001b[0m \u001b[90m11-26 13:52:05\u001b[0m \u001b[90m[state.rs:285]\u001b[0m shutdown deadline elapsed before app state became idle; skipping engine-client shutdown \u001b[3mref_count\u001b[0m\u001b[2m=\u001b[0m52"
+   ]
+  }
+ ]
+}

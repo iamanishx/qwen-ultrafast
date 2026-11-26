@@ -1,0 +1,868 @@
+{
+ "model": "Qwen/Qwen3.8-27B",
+ "env": {
+  "gpu": "NVIDIA B200, 183359 MiB, 620.70.06",
+  "pip": [
+   "tokenizers                               0.23.3",
+   "torch                                    2.13.0",
+   "transformers                             5.24.1",
+   "vllm                                     0.30.0"
+  ]
+ },
+ "prompt": "implement the tetris game. output HTML code directly - no explanation.",
+ "max_tokens": 4096,
+ "rust_frontend": true,
+ "configs": [
+  {
+   "spec_tokens": 1,
+   "cmd": "vllm serve Qwen/Qwen3.8-27B --host 127.0.0.1 --port 8000 --served-model-name qwen --tensor-parallel-size 1 --enable-auto-tool-choice --tool-call-parser qwen3_coder --reasoning-parser qwen3 --mm-encoder-tp-mode data --speculative-config {\"method\": \"mtp\", \"num_speculative_tokens\": 1}",
+   "results": {
+    "greedy": {
+     "params": {
+      "temperature": 0
+     },
+     "decode_tps": {
+      "min": 170.03271878917295,
+      "median": 170.03758911221894,
+      "max": 170.1162222301559
+     },
+     "e2e_tps": {
+      "min": 169.70137189579086,
+      "median": 169.76886505394677,
+      "max": 169.8073197988078
+     },
+     "ttft_ms": {
+      "min": 37.852047999990646,
+      "median": 43.49384500000042,
+      "max": 46.847171000024446
+     },
+     "completion_tokens": [
+      4096,
+      4096,
+      4096
+     ],
+     "prompt_tokens": 26,
+     "finish_reasons": [
+      "length",
+      "length",
+      "length"
+     ],
+     "reasoning_chars": [
+      0,
+      0,
+      0
+     ],
+     "runs_identical_text": true,
+     "spec_metrics_delta": {
+      "vllm:spec_decode_num_drafts_total{model_name=\"qwen\",engine=\"0\"}": 6234.0,
+      "vllm:spec_decode_num_draft_tokens_total{model_name=\"qwen\",engine=\"0\"}": 6234.0,
+      "vllm:spec_decode_num_accepted_tokens_total{model_name=\"qwen\",engine=\"0\"}": 6051.0,
+      "vllm:spec_decode_num_accepted_tokens_per_pos_total{model_name=\"qwen\",engine=\"0\",position=\"0\"}": 6051.0
+     },
+     "runs": [
+      {
+       "completion_tokens": 4096,
+       "prompt_tokens": 26,
+       "finish_reason": "length",
+       "ttft_s": 0.037852047999990646,
+       "decode_window_s": 24.088791316000027,
+       "decode_tps": 170.03758911221894,
+       "e2e_tps": 169.76886505394677,
+       "total_s": 24.126921027000037,
+       "content_chunks": 2079,
+       "reasoning_chars": 0
+      },
+      {
+       "completion_tokens": 4096,
+       "prompt_tokens": 26,
+       "finish_reason": "length",
+       "ttft_s": 0.046847171000024446,
+       "decode_window_s": 24.089481301999967,
+       "decode_tps": 170.03271878917295,
+       "e2e_tps": 169.70137189579086,
+       "total_s": 24.136516719000042,
+       "content_chunks": 2079,
+       "reasoning_chars": 0
+      },
+      {
+       "completion_tokens": 4096,
+       "prompt_tokens": 26,
+       "finish_reason": "length",
+       "ttft_s": 0.04349384500000042,
+       "decode_window_s": 24.07765671200002,
+       "decode_tps": 170.1162222301559,
+       "e2e_tps": 169.8073197988078,
+       "total_s": 24.121457219000035,
+       "content_chunks": 2079,
+       "reasoning_chars": 0
+      }
+     ],
+     "acceptance_rate": 0.9706448508180944
+    },
+    "sampling": {
+     "params": {
+      "temperature": 0.7,
+      "top_p": 0.8,
+      "top_k": 20,
+      "presence_penalty": 1.5
+     },
+     "decode_tps": {
+      "min": 163.97083480176846,
+      "median": 164.28868916097346,
+      "max": 164.51457117815167
+     },
+     "e2e_tps": {
+      "min": 150.12034505947113,
+      "median": 163.7073690567489,
+      "max": 164.00181217149665
+     },
+     "ttft_ms": {
+      "min": 39.99499399998285,
+      "median": 43.386118000000806,
+      "max": 2387.0462819999716
+     },
+     "completion_tokens": [
+      4096,
+      4096,
+      4096
+     ],
+     "prompt_tokens": 26,
+     "finish_reasons": [
+      "length",
+      "length",
+      "length"
+     ],
+     "reasoning_chars": [
+      0,
+      0,
+      0
+     ],
+     "runs_identical_text": false,
+     "spec_metrics_delta": {
+      "vllm:spec_decode_num_drafts_total{model_name=\"qwen\",engine=\"0\"}": 6322.0,
+      "vllm:spec_decode_num_draft_tokens_total{model_name=\"qwen\",engine=\"0\"}": 6322.0,
+      "vllm:spec_decode_num_accepted_tokens_total{model_name=\"qwen\",engine=\"0\"}": 5964.0,
+      "vllm:spec_decode_num_accepted_tokens_per_pos_total{model_name=\"qwen\",engine=\"0\",position=\"0\"}": 5964.0
+     },
+     "runs": [
+      {
+       "completion_tokens": 4096,
+       "prompt_tokens": 26,
+       "finish_reason": "length",
+       "ttft_s": 2.3870462819999716,
+       "decode_window_s": 24.89749066400003,
+       "decode_tps": 164.51457117815167,
+       "e2e_tps": 150.12034505947113,
+       "total_s": 27.284776079999972,
+       "content_chunks": 2106,
+       "reasoning_chars": 0
+      },
+      {
+       "completion_tokens": 4096,
+       "prompt_tokens": 26,
+       "finish_reason": "length",
+       "ttft_s": 0.03999499399998285,
+       "decode_window_s": 24.980052123000007,
+       "decode_tps": 163.97083480176846,
+       "e2e_tps": 163.7073690567489,
+       "total_s": 25.02025427199999,
+       "content_chunks": 2111,
+       "reasoning_chars": 0
+      },
+      {
+       "completion_tokens": 4096,
+       "prompt_tokens": 26,
+       "finish_reason": "length",
+       "ttft_s": 0.043386118000000806,
+       "decode_window_s": 24.931722450999985,
+       "decode_tps": 164.28868916097346,
+       "e2e_tps": 164.00181217149665,
+       "total_s": 24.975333782999996,
+       "content_chunks": 2108,
+       "reasoning_chars": 0
+      }
+     ],
+     "acceptance_rate": 0.9433723505219868
+    }
+   },
+   "startup_s": 267.17526364326477,
+   "log_highlights": [
+    "INFO 11-26 13:53:31 [api_utils.py:286] non-default args: {'model_tag': 'Qwen/Qwen3.8-27B', 'api_server_count': 1, 'enable_auto_tool_choice': True, 'tool_call_parser': 'qwen3_coder', 'host': '127.0.0.1', 'model': 'Qwen/Qwen3.8-27B', 'served_model_name': ['qwen'], 'reasoning_parser': 'qwen3', 'mm_encoder_tp_mode': 'data', 'speculative_config': {'method': 'mtp', 'num_speculative_tokens': 1}}",
+    "INFO 11-26 13:53:42 [model.py:2030] Using max model len 262144",
+    "INFO 11-26 13:53:53 [model.py:2030] Using max model len 262144",
+    "INFO 11-26 13:53:53 [utils.py:409] Launching Rust frontend: /usr/local/lib/python3.12/site-packages/vllm/vllm-rs frontend --listen-fd 14 --input-address ipc:///tmp/a17efdec-3739-4729-852b-d9d9b423f7fe --output-address ipc:///tmp/36450050-4662-4a41-b5af-ad55794f2102 --engine-start-index 0 --engine-count 1 --data-parallel-size 1 --args-json {\"enable_auto_tool_choice\": true, \"engine_ready_timeout_secs\": 600, \"host\": \"127.0.0.1\", \"http_timeout_keep_alive\": 5, \"mm_encoder_tp_mode\": \"data\", \"model\": \"Qwen/Qwen3.8-27B\", \"model_tag\": \"Qwen/Qwen3.8-27B\", \"reasoning_parser\": \"qwen3\", \"served_model_name\": [\"qwen\"], \"speculative_config\": {\"method\": \"mtp\", \"num_speculative_tokens\": 1}, \"structured_outputs_config\": {\"backend\": \"auto\", \"disable_additional_properties\": false, \"disable_any_whitespace\": false, \"enable_in_reasoning\": false, \"reasoning_parser\": \"qwen3\", \"reasoning_parser_plugin\": \"\"}, \"tool_call_parser\": \"qwen3_coder\"}",
+    "\u001b[0;36m(RustFrontend pid=180)\u001b[0m \u001b[33mWARNING\u001b[0m \u001b[90m11-26 13:53:53\u001b[0m \u001b[90m[unsupported.rs:67]\u001b[0m argument 'structured_outputs_config' currently has no effect in Rust frontend, ignoring",
+    "\u001b[0;36m(RustFrontend pid=180)\u001b[0m \u001b[33mWARNING\u001b[0m \u001b[90m11-26 13:53:53\u001b[0m \u001b[90m[unsupported.rs:67]\u001b[0m argument 'enable_auto_tool_choice' currently has no effect in Rust frontend, ignoring",
+    "(EngineCore pid=179) INFO 11-26 13:54:00 [core.py:123] Initializing a V1 LLM engine (v0.30.0) with config: model='/__modal/volumes/vo-HfwSaSaoe22EjBJ8NcHXGI/hub/models--Qwen--Qwen3.8-27B/snapshots/37561816e66b5b9153b1b64c10968c18c1e6f4a0', speculative_config=SpeculativeConfig(method='mtp', model='/__modal/volumes/vo-HfwSaSaoe22EjBJ8NcHXGI/hub/models--Qwen--Qwen3.8-27B/snapshots/37561816e66b5b9153b1b64c10968c18c1e6f4a0', num_spec_tokens=1), tokenizer='/__modal/volumes/vo-HfwSaSaoe22EjBJ8NcHXGI/hub/models--Qwen--Qwen3.8-27B/snapshots/37561816e66b5b9153b1b64c10968c18c1e6f4a0', skip_tokenizer_init=False, tokenizer_mode=auto, revision=None, tokenizer_revision=None, trust_remote_code=False, dtype=torch.bfloat16, max_seq_len=262144, download_dir=None, load_format=auto, tensor_parallel_size=1, pipeline_parallel_size=1, data_parallel_size=1, decode_context_parallel_size=1, dcp_comm_backend=ag_rs, disable_custom_all_reduce=False, quantization=None, quantization_config=None, enforce_eager=False, enable_return_routed_experts=False, kv_cache_dtype=auto, device_config=cuda, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser='qwen3', reasoning_parser_plugin='', enable_in_reasoning=False), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None, per_request_spec_decode_metrics='none', kv_cache_metrics=False, kv_cache_metrics_sample=0.01, cudagraph_metrics=False, enable_layerwise_nvtx_tracing=False, enable_mfu_metrics=False, enable_mm_processor_stats=False, enable_logging_iteration_details=False, jit_monitor_mode='warn', jit_monitor_verbose=False), seed=0, served_model_name=qwen, enable_prefix_caching=True, enable_chunked_prefill=True, pooler_config=None, compilation_config={'mode': <CompilationMode.VLLM_COMPILE: 3>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': ['none'], 'ir_enable_torch_wrap': True, 'splitting_ops': ['vllm::unified_attention_with_output', 'vllm::unified_mla_attention_with_output', 'vllm::mamba_mixer2', 'vllm::mamba_mixer', 'vllm::short_conv', 'vllm::qwen4_exp_ple_short_conv', 'vllm::qwen4_exp_qsa_with_output', 'vllm::linear_attention', 'vllm::qwen_gdn_attention_core', 'vllm::qwen_gdn_attention_core_fused_norm_packed', 'vllm::gdn_attention_core_xpu', 'vllm::olmo_hybrid_gdn_full_forward', 'vllm::sparse_attn_indexer', 'vllm::rocm_aiter_sparse_attn_indexer', 'vllm::deepseek_v4_attention', 'vllm::hpc_rope_norm_forward', 'vllm::unified_kv_cache_update', 'vllm::unified_mla_kv_cache_update'], 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'compile_sizes': [], 'compile_ranges_endpoints': [16384], 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.FULL_AND_PIECEWISE: (2, 1)>, 'cudagraph_num_of_warmups': 1, 'cudagraph_capture_sizes': [1, 2, 4, 8, 16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96, 104, 112, 120, 128, 136, 144, 152, 160, 168, 176, 184, 192, 200, 208, 216, 224, 232, 240, 248, 256, 272, 288, 304, 320, 336, 352, 368, 384, 400, 416, 432, 448, 464, 480, 496, 512, 528, 544, 560, 576, 592, 608, 624, 640, 656, 672, 688, 704, 720, 736, 752, 768, 784, 800, 816, 832, 848, 864, 880, 896, 912, 928, 944, 960, 976, 992, 1008, 1024], 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': False, 'pass_config': {'fuse_norm_quant': False, 'fuse_act_quant': False, 'fuse_attn_quant': False, 'enable_sp': False, 'fuse_gemm_comms': False, 'fuse_allreduce_rms': False, 'enable_qk_norm_rope_fusion': False, 'fuse_rope_kvcache_cat_mla': False, 'fuse_act_padding': False, 'fuse_qk_norm_rope_kvcache': False}, 'max_cudagraph_capture_size': 1024, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': False, 'static_all_moe_layers': []}, kernel_config=KernelConfig(ir_op_priority=IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['triton', 'native']), enable_flashinfer_autotune=True, enable_cutedsl_warmup=True, enable_jit_warmup=True, moe_backend='auto', sparse_indexer_topk_backend='auto', linear_backend='auto', linear_backend_per_quant=None)",
+    "(EngineCore pid=179) INFO 11-26 13:54:01 [gpu_worker.py:441] Using V2 Model Runner",
+    "(EngineCore pid=179) INFO 11-26 13:54:10 [cuda.py:597] Using backend AttentionBackendEnum.FLASH_ATTN for vit attention",
+    "(EngineCore pid=179) INFO 11-26 13:54:10 [mm_encoder_attention.py:372] Using AttentionBackendEnum.FLASH_ATTN for MMEncoderAttention.",
+    "(EngineCore pid=179) INFO 11-26 13:54:10 [qwen_gdn_linear_attn.py:176] Using FlashInfer GDN prefill kernel (requested=auto, head_k_dim=128).",
+    "(EngineCore pid=179) INFO 11-26 13:54:10 [cuda.py:538] Using FLASHINFER attention backend out of potential backends: ['FLASHINFER', 'FLASH_ATTN', 'TRITON_ATTN', 'FLEX_ATTENTION'].",
+    "(EngineCore pid=179) INFO 11-26 13:54:28 [topk_topp_sampler.py:78] Using FlashInfer for top-p & top-k sampling.",
+    "(EngineCore pid=179) INFO 11-26 13:54:28 [utils.py:320] Using LBHNC KV cache layout.",
+    "(EngineCore pid=179) INFO 11-26 13:54:50 [backends.py:1094] Using cache directory: /root/.cache/vllm/torch_compile_cache/0eaf664be2/rank_0_0/backbone for vLLM's torch.compile",
+    "(EngineCore pid=179) INFO 11-26 13:55:14 [backends.py:1094] Using cache directory: /root/.cache/vllm/torch_compile_cache/0eaf664be2/rank_0_0/eagle_head for vLLM's torch.compile",
+    "(EngineCore pid=179) WARNING 11-26 13:55:21 [kv_cache_utils.py:1556] Add 3 padding layers, may waste at most 6.25% KV cache memory",
+    "(EngineCore pid=179) WARNING 11-26 13:55:21 [kv_cache_utils.py:2206] Speculative decoding (method=mtp) is enabled but no KV cache group could be identified as the draft model's.",
+    "(EngineCore pid=179) INFO 11-26 13:55:21 [flashinfer.py:909] FlashInfer resolved query dtypes: prefill=torch.bfloat16, decode=torch.bfloat16, decode_backend=trtllm-gen, kv_cache_dtype=torch.bfloat16, arch=sm100",
+    "Capturing CUDA graphs (PIECEWISE):   0%|          | 0/83 [00:00<?, ?it/s](EngineCore pid=179) WARNING 11-26 13:55:22 [flashinfer.py:723] Using TRTLLM prefill attention (auto-detected).",
+    "(EngineCore pid=179) WARNING 11-26 13:56:26 [kv_cache_utils.py:1556] Add 3 padding layers, may waste at most 6.25% KV cache memory",
+    "(EngineCore pid=179) WARNING 11-26 13:56:26 [kv_cache_utils.py:2206] Speculative decoding (method=mtp) is enabled but no KV cache group could be identified as the draft model's.",
+    "(EngineCore pid=179) INFO 11-26 13:56:28 [kernel_warmup.py:438] Using FlashInfer autotune cache file: /root/.cache/vllm/flashinfer_autotune_cache/0.6.18.post1/100a/bfeb65f5372250206d1a71dde70f46749ad6f3abc64c68af9e69f564140e49d7/autotune_configs.json",
+    "(EngineCore pid=179) WARNING 11-26 13:57:49 [torch_utils.py:275] OMP_NUM_THREADS=8 is set; leaving Torch threads at 8 for serving. Multi-threaded torch CPU ops during serving can degrade performance through spin-wait contention and cgroup CPU-quota throttling.",
+    "(EngineCore pid=179) WARNING 11-26 13:57:50 [jit_monitor.py:141] Triton kernel JIT compilation during inference: _compute_local_logits_stats_kernel. This causes a latency spike; consider extending warmup to cover this shape/config.",
+    "(EngineCore pid=179) WARNING 11-26 13:57:50 [jit_monitor.py:141] Triton kernel JIT compilation during inference: _rejection_kernel. This causes a latency spike; consider extending warmup to cover this shape/config.",
+    "(EngineCore pid=179) WARNING 11-26 13:57:50 [jit_monitor.py:141] Triton kernel JIT compilation during inference: _resample_kernel. This causes a latency spike; consider extending warmup to cover this shape/config.",
+    "(EngineCore pid=179) WARNING 11-26 13:59:54 [jit_monitor.py:141] Triton kernel JIT compilation during inference: _topk_topp_kernel. This causes a latency spike; consider extending warmup to cover this shape/config.",
+    "(EngineCore pid=179) WARNING 11-26 13:59:55 [jit_monitor.py:141] Triton kernel JIT compilation during inference: _gumbel_sample_kernel. This causes a latency spike; consider extending warmup to cover this shape/config.",
+    "\u001b[0;36m(RustFrontend pid=180)\u001b[0m \u001b[33mWARNING\u001b[0m \u001b[90m11-26 14:01:09\u001b[0m \u001b[90m[server/src/lib.rs:341]\u001b[0m HTTP graceful shutdown deadline elapsed; aborting server",
+    "\u001b[0;36m(RustFrontend pid=180)\u001b[0m \u001b[33mWARNING\u001b[0m \u001b[90m11-26 14:01:09\u001b[0m \u001b[90m[state.rs:285]\u001b[0m shutdown deadline elapsed before app state became idle; skipping engine-client shutdown \u001b[3mref_count\u001b[0m\u001b[2m=\u001b[0m52",
+    "WARNING 11-26 14:01:09 [utils.py:652] [shutdown] Process manager: force killing remaining processes count=1",
+    "WARNING 11-26 14:01:09 [utils.py:657] [shutdown] Process manager: force killing remaining process EngineCore pid 179"
+   ]
+  },
+  {
+   "spec_tokens": 2,
+   "cmd": "vllm serve Qwen/Qwen3.8-27B --host 127.0.0.1 --port 8000 --served-model-name qwen --tensor-parallel-size 1 --enable-auto-tool-choice --tool-call-parser qwen3_coder --reasoning-parser qwen3 --mm-encoder-tp-mode data --speculative-config {\"method\": \"mtp\", \"num_speculative_tokens\": 2}",
+   "results": {
+    "greedy": {
+     "params": {
+      "temperature": 0
+     },
+     "decode_tps": {
+      "min": 234.50949866814688,
+      "median": 234.59853032283186,
+      "max": 234.61723870556406
+     },
+     "e2e_tps": {
+      "min": 233.974977035518,
+      "median": 234.12794219697284,
+      "max": 234.18693317646742
+     },
+     "ttft_ms": {
+      "min": 30.4857329999777,
+      "median": 36.229768999987755,
+      "max": 39.709581000010985
+     },
+     "completion_tokens": [
+      4096,
+      4096,
+      4096
+     ],
+     "prompt_tokens": 26,
+     "finish_reasons": [
+      "length",
+      "length",
+      "length"
+     ],
+     "reasoning_chars": [
+      0,
+      0,
+      0
+     ],
+     "runs_identical_text": true,
+     "spec_metrics_delta": {
+      "vllm:spec_decode_num_drafts_total{model_name=\"qwen\",engine=\"0\"}": 4278.0,
+      "vllm:spec_decode_num_draft_tokens_total{model_name=\"qwen\",engine=\"0\"}": 8556.0,
+      "vllm:spec_decode_num_accepted_tokens_total{model_name=\"qwen\",engine=\"0\"}": 8013.0,
+      "vllm:spec_decode_num_accepted_tokens_per_pos_total{model_name=\"qwen\",engine=\"0\",position=\"1\"}": 3879.0,
+      "vllm:spec_decode_num_accepted_tokens_per_pos_total{model_name=\"qwen\",engine=\"0\",position=\"0\"}": 4134.0
+     },
+     "runs": [
+      {
+       "completion_tokens": 4096,
+       "prompt_tokens": 26,
+       "finish_reason": "length",
+       "ttft_s": 0.039709581000010985,
+       "decode_window_s": 17.466243470999984,
+       "decode_tps": 234.50949866814688,
+       "e2e_tps": 233.974977035518,
+       "total_s": 17.506145536999952,
+       "content_chunks": 1427,
+       "reasoning_chars": 0
+      },
+      {
+       "completion_tokens": 4096,
+       "prompt_tokens": 26,
+       "finish_reason": "length",
+       "ttft_s": 0.0304857329999777,
+       "decode_window_s": 17.459614919000046,
+       "decode_tps": 234.59853032283186,
+       "e2e_tps": 234.18693317646742,
+       "total_s": 17.490301207000016,
+       "content_chunks": 1427,
+       "reasoning_chars": 0
+      },
+      {
+       "completion_tokens": 4096,
+       "prompt_tokens": 26,
+       "finish_reason": "length",
+       "ttft_s": 0.036229768999987755,
+       "decode_window_s": 17.458222688999967,
+       "decode_tps": 234.61723870556406,
+       "e2e_tps": 234.12794219697284,
+       "total_s": 17.49470807099999,
+       "content_chunks": 1427,
+       "reasoning_chars": 0
+      }
+     ],
+     "acceptance_rate": 0.9365357643758766
+    },
+    "sampling": {
+     "params": {
+      "temperature": 0.7,
+      "top_p": 0.8,
+      "top_k": 20,
+      "presence_penalty": 1.5
+     },
+     "decode_tps": {
+      "min": 222.8932918883669,
+      "median": 223.0572213069818,
+      "max": 226.09902218777142
+     },
+     "e2e_tps": {
+      "min": 201.68634066867617,
+      "median": 222.42449112292311,
+      "max": 222.68776497329154
+     },
+     "ttft_ms": {
+      "min": 30.251524000050267,
+      "median": 38.468663999992714,
+      "max": 2192.5926280000567
+     },
+     "completion_tokens": [
+      4096,
+      4096,
+      4096
+     ],
+     "prompt_tokens": 26,
+     "finish_reasons": [
+      "length",
+      "length",
+      "length"
+     ],
+     "reasoning_chars": [
+      0,
+      0,
+      0
+     ],
+     "runs_identical_text": false,
+     "spec_metrics_delta": {
+      "vllm:spec_decode_num_drafts_total{model_name=\"qwen\",engine=\"0\"}": 4391.0,
+      "vllm:spec_decode_num_draft_tokens_total{model_name=\"qwen\",engine=\"0\"}": 8782.0,
+      "vllm:spec_decode_num_accepted_tokens_total{model_name=\"qwen\",engine=\"0\"}": 7899.0,
+      "vllm:spec_decode_num_accepted_tokens_per_pos_total{model_name=\"qwen\",engine=\"0\",position=\"1\"}": 3768.0,
+      "vllm:spec_decode_num_accepted_tokens_per_pos_total{model_name=\"qwen\",engine=\"0\",position=\"0\"}": 4131.0
+     },
+     "runs": [
+      {
+       "completion_tokens": 4096,
+       "prompt_tokens": 26,
+       "finish_reason": "length",
+       "ttft_s": 2.1925926280000567,
+       "decode_window_s": 18.115956275999906,
+       "decode_tps": 226.09902218777142,
+       "e2e_tps": 201.68634066867617,
+       "total_s": 20.308762538999986,
+       "content_chunks": 1451,
+       "reasoning_chars": 0
+      },
+      {
+       "completion_tokens": 4096,
+       "prompt_tokens": 26,
+       "finish_reason": "length",
+       "ttft_s": 0.030251524000050267,
+       "decode_window_s": 18.36300109900003,
+       "decode_tps": 223.0572213069818,
+       "e2e_tps": 222.68776497329154,
+       "total_s": 18.393466747000048,
+       "content_chunks": 1471,
+       "reasoning_chars": 0
+      },
+      {
+       "completion_tokens": 4096,
+       "prompt_tokens": 26,
+       "finish_reason": "length",
+       "ttft_s": 0.038468663999992714,
+       "decode_window_s": 18.376506378000045,
+       "decode_tps": 222.8932918883669,
+       "e2e_tps": 222.42449112292311,
+       "total_s": 18.41523826499997,
+       "content_chunks": 1472,
+       "reasoning_chars": 0
+      }
+     ],
+     "acceptance_rate": 0.8994534274652699
+    }
+   },
+   "startup_s": 159.09080386161804,
+   "log_highlights": [
+    "INFO 11-26 14:01:24 [api_utils.py:286] non-default args: {'model_tag': 'Qwen/Qwen3.8-27B', 'api_server_count': 1, 'enable_auto_tool_choice': True, 'tool_call_parser': 'qwen3_coder', 'host': '127.0.0.1', 'model': 'Qwen/Qwen3.8-27B', 'served_model_name': ['qwen'], 'reasoning_parser': 'qwen3', 'mm_encoder_tp_mode': 'data', 'speculative_config': {'method': 'mtp', 'num_speculative_tokens': 2}}",
+    "INFO 11-26 14:01:24 [model.py:2030] Using max model len 262144",
+    "INFO 11-26 14:01:26 [model.py:2030] Using max model len 262144",
+    "WARNING 11-26 14:01:26 [speculative.py:1361] Enabling num_speculative_tokens > 1 will run multiple times of forward on same MTP layer,which may result in lower acceptance rate",
+    "INFO 11-26 14:01:26 [utils.py:409] Launching Rust frontend: /usr/local/lib/python3.12/site-packages/vllm/vllm-rs frontend --listen-fd 14 --input-address ipc:///tmp/2eba1225-a615-4620-a30c-730f3c27ffb4 --output-address ipc:///tmp/e4d3635c-1529-4814-93bf-f856f3d185cf --engine-start-index 0 --engine-count 1 --data-parallel-size 1 --args-json {\"enable_auto_tool_choice\": true, \"engine_ready_timeout_secs\": 600, \"host\": \"127.0.0.1\", \"http_timeout_keep_alive\": 5, \"mm_encoder_tp_mode\": \"data\", \"model\": \"Qwen/Qwen3.8-27B\", \"model_tag\": \"Qwen/Qwen3.8-27B\", \"reasoning_parser\": \"qwen3\", \"served_model_name\": [\"qwen\"], \"speculative_config\": {\"method\": \"mtp\", \"num_speculative_tokens\": 2}, \"structured_outputs_config\": {\"backend\": \"auto\", \"disable_additional_properties\": false, \"disable_any_whitespace\": false, \"enable_in_reasoning\": false, \"reasoning_parser\": \"qwen3\", \"reasoning_parser_plugin\": \"\"}, \"tool_call_parser\": \"qwen3_coder\"}",
+    "\u001b[0;36m(RustFrontend pid=740)\u001b[0m \u001b[33mWARNING\u001b[0m \u001b[90m11-26 14:01:26\u001b[0m \u001b[90m[unsupported.rs:67]\u001b[0m argument 'structured_outputs_config' currently has no effect in Rust frontend, ignoring",
+    "\u001b[0;36m(RustFrontend pid=740)\u001b[0m \u001b[33mWARNING\u001b[0m \u001b[90m11-26 14:01:26\u001b[0m \u001b[90m[unsupported.rs:67]\u001b[0m argument 'enable_auto_tool_choice' currently has no effect in Rust frontend, ignoring",
+    "(EngineCore pid=739) INFO 11-26 14:01:32 [core.py:123] Initializing a V1 LLM engine (v0.30.0) with config: model='/__modal/volumes/vo-HfwSaSaoe22EjBJ8NcHXGI/hub/models--Qwen--Qwen3.8-27B/snapshots/37561816e66b5b9153b1b64c10968c18c1e6f4a0', speculative_config=SpeculativeConfig(method='mtp', model='/__modal/volumes/vo-HfwSaSaoe22EjBJ8NcHXGI/hub/models--Qwen--Qwen3.8-27B/snapshots/37561816e66b5b9153b1b64c10968c18c1e6f4a0', num_spec_tokens=2), tokenizer='/__modal/volumes/vo-HfwSaSaoe22EjBJ8NcHXGI/hub/models--Qwen--Qwen3.8-27B/snapshots/37561816e66b5b9153b1b64c10968c18c1e6f4a0', skip_tokenizer_init=False, tokenizer_mode=auto, revision=None, tokenizer_revision=None, trust_remote_code=False, dtype=torch.bfloat16, max_seq_len=262144, download_dir=None, load_format=auto, tensor_parallel_size=1, pipeline_parallel_size=1, data_parallel_size=1, decode_context_parallel_size=1, dcp_comm_backend=ag_rs, disable_custom_all_reduce=False, quantization=None, quantization_config=None, enforce_eager=False, enable_return_routed_experts=False, kv_cache_dtype=auto, device_config=cuda, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser='qwen3', reasoning_parser_plugin='', enable_in_reasoning=False), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None, per_request_spec_decode_metrics='none', kv_cache_metrics=False, kv_cache_metrics_sample=0.01, cudagraph_metrics=False, enable_layerwise_nvtx_tracing=False, enable_mfu_metrics=False, enable_mm_processor_stats=False, enable_logging_iteration_details=False, jit_monitor_mode='warn', jit_monitor_verbose=False), seed=0, served_model_name=qwen, enable_prefix_caching=True, enable_chunked_prefill=True, pooler_config=None, compilation_config={'mode': <CompilationMode.VLLM_COMPILE: 3>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': ['none'], 'ir_enable_torch_wrap': True, 'splitting_ops': ['vllm::unified_attention_with_output', 'vllm::unified_mla_attention_with_output', 'vllm::mamba_mixer2', 'vllm::mamba_mixer', 'vllm::short_conv', 'vllm::qwen4_exp_ple_short_conv', 'vllm::qwen4_exp_qsa_with_output', 'vllm::linear_attention', 'vllm::qwen_gdn_attention_core', 'vllm::qwen_gdn_attention_core_fused_norm_packed', 'vllm::gdn_attention_core_xpu', 'vllm::olmo_hybrid_gdn_full_forward', 'vllm::sparse_attn_indexer', 'vllm::rocm_aiter_sparse_attn_indexer', 'vllm::deepseek_v4_attention', 'vllm::hpc_rope_norm_forward', 'vllm::unified_kv_cache_update', 'vllm::unified_mla_kv_cache_update'], 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'compile_sizes': [], 'compile_ranges_endpoints': [16384], 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.FULL_AND_PIECEWISE: (2, 1)>, 'cudagraph_num_of_warmups': 1, 'cudagraph_capture_sizes': [1, 2, 3, 4, 6, 8, 12, 16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96, 104, 112, 120, 128, 136, 144, 152, 160, 168, 176, 184, 192, 200, 208, 216, 224, 232, 240, 248, 256, 264, 272, 288, 304, 312, 320, 336, 352, 360, 368, 384, 400, 408, 416, 432, 448, 456, 464, 480, 496, 504, 512, 528, 544, 552, 560, 576, 592, 600, 608, 624, 640, 648, 656, 672, 688, 696, 704, 720, 736, 744, 752, 768, 784, 800, 816, 832, 848, 864, 880, 896, 912, 928, 944, 960, 976, 992, 1008, 1024], 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': False, 'pass_config': {'fuse_norm_quant': False, 'fuse_act_quant': False, 'fuse_attn_quant': False, 'enable_sp': False, 'fuse_gemm_comms': False, 'fuse_allreduce_rms': False, 'enable_qk_norm_rope_fusion': False, 'fuse_rope_kvcache_cat_mla': False, 'fuse_act_padding': False, 'fuse_qk_norm_rope_kvcache': False}, 'max_cudagraph_capture_size': 1024, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': False, 'static_all_moe_layers': []}, kernel_config=KernelConfig(ir_op_priority=IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['triton', 'native']), enable_flashinfer_autotune=True, enable_cutedsl_warmup=True, enable_jit_warmup=True, moe_backend='auto', sparse_indexer_topk_backend='auto', linear_backend='auto', linear_backend_per_quant=None)",
+    "(EngineCore pid=739) INFO 11-26 14:01:34 [gpu_worker.py:441] Using V2 Model Runner",
+    "(EngineCore pid=739) INFO 11-26 14:01:35 [cuda.py:597] Using backend AttentionBackendEnum.FLASH_ATTN for vit attention",
+    "(EngineCore pid=739) INFO 11-26 14:01:35 [mm_encoder_attention.py:372] Using AttentionBackendEnum.FLASH_ATTN for MMEncoderAttention.",
+    "(EngineCore pid=739) INFO 11-26 14:01:35 [qwen_gdn_linear_attn.py:176] Using FlashInfer GDN prefill kernel (requested=auto, head_k_dim=128).",
+    "(EngineCore pid=739) INFO 11-26 14:01:36 [cuda.py:538] Using FLASHINFER attention backend out of potential backends: ['FLASHINFER', 'FLASH_ATTN', 'TRITON_ATTN', 'FLEX_ATTENTION'].",
+    "(EngineCore pid=739) INFO 11-26 14:01:46 [topk_topp_sampler.py:78] Using FlashInfer for top-p & top-k sampling.",
+    "(EngineCore pid=739) INFO 11-26 14:01:46 [utils.py:320] Using LBHNC KV cache layout.",
+    "(EngineCore pid=739) INFO 11-26 14:02:02 [backends.py:1094] Using cache directory: /root/.cache/vllm/torch_compile_cache/73fa633f82/rank_0_0/backbone for vLLM's torch.compile",
+    "(EngineCore pid=739) INFO 11-26 14:02:25 [backends.py:1094] Using cache directory: /root/.cache/vllm/torch_compile_cache/73fa633f82/rank_0_0/eagle_head for vLLM's torch.compile",
+    "(EngineCore pid=739) WARNING 11-26 14:02:31 [kv_cache_utils.py:1556] Add 3 padding layers, may waste at most 6.25% KV cache memory",
+    "(EngineCore pid=739) WARNING 11-26 14:02:31 [kv_cache_utils.py:2206] Speculative decoding (method=mtp) is enabled but no KV cache group could be identified as the draft model's.",
+    "(EngineCore pid=739) INFO 11-26 14:02:31 [flashinfer.py:909] FlashInfer resolved query dtypes: prefill=torch.bfloat16, decode=torch.bfloat16, decode_backend=trtllm-gen, kv_cache_dtype=torch.bfloat16, arch=sm100",
+    "Capturing CUDA graphs (PIECEWISE):   0%|          | 0/97 [00:00<?, ?it/s](EngineCore pid=739) WARNING 11-26 14:02:33 [flashinfer.py:723] Using TRTLLM prefill attention (auto-detected).",
+    "(EngineCore pid=739) WARNING 11-26 14:03:04 [kv_cache_utils.py:1556] Add 3 padding layers, may waste at most 6.25% KV cache memory",
+    "(EngineCore pid=739) WARNING 11-26 14:03:04 [kv_cache_utils.py:2206] Speculative decoding (method=mtp) is enabled but no KV cache group could be identified as the draft model's.",
+    "(EngineCore pid=739) INFO 11-26 14:03:08 [kernel_warmup.py:438] Using FlashInfer autotune cache file: /root/.cache/vllm/flashinfer_autotune_cache/0.6.18.post1/100a/2dcd305bb62a608c99da102738c002b52c67b236ec6d707472450cb1fdfb3ce2/autotune_configs.json",
+    "(EngineCore pid=739) WARNING 11-26 14:03:54 [torch_utils.py:275] OMP_NUM_THREADS=8 is set; leaving Torch threads at 8 for serving. Multi-threaded torch CPU ops during serving can degrade performance through spin-wait contention and cgroup CPU-quota throttling.",
+    "(EngineCore pid=739) WARNING 11-26 14:03:57 [jit_monitor.py:141] Triton kernel JIT compilation during inference: _compute_local_logits_stats_kernel. This causes a latency spike; consider extending warmup to cover this shape/config.",
+    "(EngineCore pid=739) WARNING 11-26 14:03:57 [jit_monitor.py:141] Triton kernel JIT compilation during inference: _rejection_kernel. This causes a latency spike; consider extending warmup to cover this shape/config.",
+    "(EngineCore pid=739) WARNING 11-26 14:03:57 [jit_monitor.py:141] Triton kernel JIT compilation during inference: _resample_kernel. This causes a latency spike; consider extending warmup to cover this shape/config.",
+    "(EngineCore pid=739) WARNING 11-26 14:05:27 [jit_monitor.py:141] Triton kernel JIT compilation during inference: _topk_topp_kernel. This causes a latency spike; consider extending warmup to cover this shape/config.",
+    "(EngineCore pid=739) WARNING 11-26 14:05:27 [jit_monitor.py:141] Triton kernel JIT compilation during inference: _gumbel_sample_kernel. This causes a latency spike; consider extending warmup to cover this shape/config.",
+    "\u001b[0;36m(RustFrontend pid=740)\u001b[0m \u001b[33mWARNING\u001b[0m \u001b[90m11-26 14:06:22\u001b[0m \u001b[90m[server/src/lib.rs:341]\u001b[0m HTTP graceful shutdown deadline elapsed; aborting server",
+    "\u001b[0;36m(RustFrontend pid=740)\u001b[0m \u001b[33mWARNING\u001b[0m \u001b[90m11-26 14:06:22\u001b[0m \u001b[90m[state.rs:285]\u001b[0m shutdown deadline elapsed before app state became idle; skipping engine-client shutdown \u001b[3mref_count\u001b[0m\u001b[2m=\u001b[0m52",
+    "WARNING 11-26 14:06:22 [utils.py:652] [shutdown] Process manager: force killing remaining processes count=1",
+    "WARNING 11-26 14:06:22 [utils.py:657] [shutdown] Process manager: force killing remaining process EngineCore pid 739"
+   ]
+  },
+  {
+   "spec_tokens": 3,
+   "cmd": "vllm serve Qwen/Qwen3.8-27B --host 127.0.0.1 --port 8000 --served-model-name qwen --tensor-parallel-size 1 --enable-auto-tool-choice --tool-call-parser qwen3_coder --reasoning-parser qwen3 --mm-encoder-tp-mode data --speculative-config {\"method\": \"mtp\", \"num_speculative_tokens\": 3}",
+   "results": {
+    "greedy": {
+     "params": {
+      "temperature": 0
+     },
+     "decode_tps": {
+      "min": 286.65991023208636,
+      "median": 286.7441932498924,
+      "max": 286.7667255179006
+     },
+     "e2e_tps": {
+      "min": 285.70345963376354,
+      "median": 285.85184607295247,
+      "max": 285.888790409252
+     },
+     "ttft_ms": {
+      "min": 43.67092799998318,
+      "median": 44.376919999990605,
+      "max": 47.56529299993417
+     },
+     "completion_tokens": [
+      4096,
+      4096,
+      4096
+     ],
+     "prompt_tokens": 26,
+     "finish_reasons": [
+      "length",
+      "length",
+      "length"
+     ],
+     "reasoning_chars": [
+      0,
+      0,
+      0
+     ],
+     "runs_identical_text": true,
+     "spec_metrics_delta": {
+      "vllm:spec_decode_num_drafts_total{model_name=\"qwen\",engine=\"0\"}": 3297.0,
+      "vllm:spec_decode_num_draft_tokens_total{model_name=\"qwen\",engine=\"0\"}": 9891.0,
+      "vllm:spec_decode_num_accepted_tokens_total{model_name=\"qwen\",engine=\"0\"}": 8988.0,
+      "vllm:spec_decode_num_accepted_tokens_per_pos_total{model_name=\"qwen\",engine=\"0\",position=\"2\"}": 2784.0,
+      "vllm:spec_decode_num_accepted_tokens_per_pos_total{model_name=\"qwen\",engine=\"0\",position=\"1\"}": 3012.0,
+      "vllm:spec_decode_num_accepted_tokens_per_pos_total{model_name=\"qwen\",engine=\"0\",position=\"0\"}": 3192.0
+     },
+     "runs": [
+      {
+       "completion_tokens": 4096,
+       "prompt_tokens": 26,
+       "finish_reason": "length",
+       "ttft_s": 0.04367092799998318,
+       "decode_window_s": 14.283386584000027,
+       "decode_tps": 286.7667255179006,
+       "e2e_tps": 285.888790409252,
+       "total_s": 14.327249396999946,
+       "content_chunks": 1100,
+       "reasoning_chars": 0
+      },
+      {
+       "completion_tokens": 4096,
+       "prompt_tokens": 26,
+       "finish_reason": "length",
+       "ttft_s": 0.04756529299993417,
+       "decode_window_s": 14.28870886300001,
+       "decode_tps": 286.65991023208636,
+       "e2e_tps": 285.70345963376354,
+       "total_s": 14.336543229999961,
+       "content_chunks": 1100,
+       "reasoning_chars": 0
+      },
+      {
+       "completion_tokens": 4096,
+       "prompt_tokens": 26,
+       "finish_reason": "length",
+       "ttft_s": 0.044376919999990605,
+       "decode_window_s": 14.284508967999955,
+       "decode_tps": 286.7441932498924,
+       "e2e_tps": 285.85184607295247,
+       "total_s": 14.329101092999963,
+       "content_chunks": 1100,
+       "reasoning_chars": 0
+      }
+     ],
+     "acceptance_rate": 0.9087048832271762
+    },
+    "sampling": {
+     "params": {
+      "temperature": 0.7,
+      "top_p": 0.8,
+      "top_k": 20,
+      "presence_penalty": 1.5
+     },
+     "decode_tps": {
+      "min": 261.81485387246767,
+      "median": 268.34079604679215,
+      "max": 268.3797360946973
+     },
+     "e2e_tps": {
+      "min": 261.02691634216575,
+      "median": 267.49248164641654,
+      "max": 267.66824915572835
+     },
+     "ttft_ms": {
+      "min": 40.2408600000399,
+      "median": 47.05353500003184,
+      "max": 48.21857700005694
+     },
+     "completion_tokens": [
+      4096,
+      4096,
+      4096
+     ],
+     "prompt_tokens": 26,
+     "finish_reasons": [
+      "length",
+      "length",
+      "length"
+     ],
+     "reasoning_chars": [
+      0,
+      0,
+      0
+     ],
+     "runs_identical_text": false,
+     "spec_metrics_delta": {
+      "vllm:spec_decode_num_drafts_total{model_name=\"qwen\",engine=\"0\"}": 3482.0,
+      "vllm:spec_decode_num_draft_tokens_total{model_name=\"qwen\",engine=\"0\"}": 10446.0,
+      "vllm:spec_decode_num_accepted_tokens_total{model_name=\"qwen\",engine=\"0\"}": 8807.0,
+      "vllm:spec_decode_num_accepted_tokens_per_pos_total{model_name=\"qwen\",engine=\"0\",position=\"2\"}": 2624.0,
+      "vllm:spec_decode_num_accepted_tokens_per_pos_total{model_name=\"qwen\",engine=\"0\",position=\"1\"}": 2936.0,
+      "vllm:spec_decode_num_accepted_tokens_per_pos_total{model_name=\"qwen\",engine=\"0\",position=\"0\"}": 3247.0
+     },
+     "runs": [
+      {
+       "completion_tokens": 4096,
+       "prompt_tokens": 26,
+       "finish_reason": "length",
+       "ttft_s": 0.0402408600000399,
+       "decode_window_s": 15.261957029999962,
+       "decode_tps": 268.3797360946973,
+       "e2e_tps": 267.66824915572835,
+       "total_s": 15.302524722000044,
+       "content_chunks": 1152,
+       "reasoning_chars": 0
+      },
+      {
+       "completion_tokens": 4096,
+       "prompt_tokens": 26,
+       "finish_reason": "length",
+       "ttft_s": 0.04705353500003184,
+       "decode_window_s": 15.644643301999963,
+       "decode_tps": 261.81485387246767,
+       "e2e_tps": 261.02691634216575,
+       "total_s": 15.691868322999994,
+       "content_chunks": 1181,
+       "reasoning_chars": 0
+      },
+      {
+       "completion_tokens": 4096,
+       "prompt_tokens": 26,
+       "finish_reason": "length",
+       "ttft_s": 0.04821857700005694,
+       "decode_window_s": 15.264171755999996,
+       "decode_tps": 268.34079604679215,
+       "e2e_tps": 267.49248164641654,
+       "total_s": 15.312579908000089,
+       "content_chunks": 1152,
+       "reasoning_chars": 0
+      }
+     ],
+     "acceptance_rate": 0.8430978364924373
+    }
+   },
+   "startup_s": 96.05117917060852,
+   "log_highlights": [
+    "INFO 11-26 14:06:36 [api_utils.py:286] non-default args: {'model_tag': 'Qwen/Qwen3.8-27B', 'api_server_count': 1, 'enable_auto_tool_choice': True, 'tool_call_parser': 'qwen3_coder', 'host': '127.0.0.1', 'model': 'Qwen/Qwen3.8-27B', 'served_model_name': ['qwen'], 'reasoning_parser': 'qwen3', 'mm_encoder_tp_mode': 'data', 'speculative_config': {'method': 'mtp', 'num_speculative_tokens': 3}}",
+    "INFO 11-26 14:06:36 [model.py:2030] Using max model len 262144",
+    "INFO 11-26 14:06:37 [model.py:2030] Using max model len 262144",
+    "WARNING 11-26 14:06:37 [speculative.py:1361] Enabling num_speculative_tokens > 1 will run multiple times of forward on same MTP layer,which may result in lower acceptance rate",
+    "INFO 11-26 14:06:38 [utils.py:409] Launching Rust frontend: /usr/local/lib/python3.12/site-packages/vllm/vllm-rs frontend --listen-fd 14 --input-address ipc:///tmp/a951d7ef-b667-460e-969f-e17bfe098bdb --output-address ipc:///tmp/e7424d8b-9609-44d8-bae2-0b953a6cc1e9 --engine-start-index 0 --engine-count 1 --data-parallel-size 1 --args-json {\"enable_auto_tool_choice\": true, \"engine_ready_timeout_secs\": 600, \"host\": \"127.0.0.1\", \"http_timeout_keep_alive\": 5, \"mm_encoder_tp_mode\": \"data\", \"model\": \"Qwen/Qwen3.8-27B\", \"model_tag\": \"Qwen/Qwen3.8-27B\", \"reasoning_parser\": \"qwen3\", \"served_model_name\": [\"qwen\"], \"speculative_config\": {\"method\": \"mtp\", \"num_speculative_tokens\": 3}, \"structured_outputs_config\": {\"backend\": \"auto\", \"disable_additional_properties\": false, \"disable_any_whitespace\": false, \"enable_in_reasoning\": false, \"reasoning_parser\": \"qwen3\", \"reasoning_parser_plugin\": \"\"}, \"tool_call_parser\": \"qwen3_coder\"}",
+    "\u001b[0;36m(RustFrontend pid=1140)\u001b[0m \u001b[33mWARNING\u001b[0m \u001b[90m11-26 14:06:38\u001b[0m \u001b[90m[unsupported.rs:67]\u001b[0m argument 'structured_outputs_config' currently has no effect in Rust frontend, ignoring",
+    "\u001b[0;36m(RustFrontend pid=1140)\u001b[0m \u001b[33mWARNING\u001b[0m \u001b[90m11-26 14:06:38\u001b[0m \u001b[90m[unsupported.rs:67]\u001b[0m argument 'enable_auto_tool_choice' currently has no effect in Rust frontend, ignoring",
+    "(EngineCore pid=1139) INFO 11-26 14:06:44 [core.py:123] Initializing a V1 LLM engine (v0.30.0) with config: model='/__modal/volumes/vo-HfwSaSaoe22EjBJ8NcHXGI/hub/models--Qwen--Qwen3.8-27B/snapshots/37561816e66b5b9153b1b64c10968c18c1e6f4a0', speculative_config=SpeculativeConfig(method='mtp', model='/__modal/volumes/vo-HfwSaSaoe22EjBJ8NcHXGI/hub/models--Qwen--Qwen3.8-27B/snapshots/37561816e66b5b9153b1b64c10968c18c1e6f4a0', num_spec_tokens=3), tokenizer='/__modal/volumes/vo-HfwSaSaoe22EjBJ8NcHXGI/hub/models--Qwen--Qwen3.8-27B/snapshots/37561816e66b5b9153b1b64c10968c18c1e6f4a0', skip_tokenizer_init=False, tokenizer_mode=auto, revision=None, tokenizer_revision=None, trust_remote_code=False, dtype=torch.bfloat16, max_seq_len=262144, download_dir=None, load_format=auto, tensor_parallel_size=1, pipeline_parallel_size=1, data_parallel_size=1, decode_context_parallel_size=1, dcp_comm_backend=ag_rs, disable_custom_all_reduce=False, quantization=None, quantization_config=None, enforce_eager=False, enable_return_routed_experts=False, kv_cache_dtype=auto, device_config=cuda, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser='qwen3', reasoning_parser_plugin='', enable_in_reasoning=False), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None, per_request_spec_decode_metrics='none', kv_cache_metrics=False, kv_cache_metrics_sample=0.01, cudagraph_metrics=False, enable_layerwise_nvtx_tracing=False, enable_mfu_metrics=False, enable_mm_processor_stats=False, enable_logging_iteration_details=False, jit_monitor_mode='warn', jit_monitor_verbose=False), seed=0, served_model_name=qwen, enable_prefix_caching=True, enable_chunked_prefill=True, pooler_config=None, compilation_config={'mode': <CompilationMode.VLLM_COMPILE: 3>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': ['none'], 'ir_enable_torch_wrap': True, 'splitting_ops': ['vllm::unified_attention_with_output', 'vllm::unified_mla_attention_with_output', 'vllm::mamba_mixer2', 'vllm::mamba_mixer', 'vllm::short_conv', 'vllm::qwen4_exp_ple_short_conv', 'vllm::qwen4_exp_qsa_with_output', 'vllm::linear_attention', 'vllm::qwen_gdn_attention_core', 'vllm::qwen_gdn_attention_core_fused_norm_packed', 'vllm::gdn_attention_core_xpu', 'vllm::olmo_hybrid_gdn_full_forward', 'vllm::sparse_attn_indexer', 'vllm::rocm_aiter_sparse_attn_indexer', 'vllm::deepseek_v4_attention', 'vllm::hpc_rope_norm_forward', 'vllm::unified_kv_cache_update', 'vllm::unified_mla_kv_cache_update'], 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'compile_sizes': [], 'compile_ranges_endpoints': [16384], 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.FULL_AND_PIECEWISE: (2, 1)>, 'cudagraph_num_of_warmups': 1, 'cudagraph_capture_sizes': [1, 2, 4, 8, 16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96, 104, 112, 120, 128, 136, 144, 152, 160, 168, 176, 184, 192, 200, 208, 216, 224, 232, 240, 248, 256, 272, 288, 304, 320, 336, 352, 368, 384, 400, 416, 432, 448, 464, 480, 496, 512, 528, 544, 560, 576, 592, 608, 624, 640, 656, 672, 688, 704, 720, 736, 752, 768, 784, 800, 816, 832, 848, 864, 880, 896, 912, 928, 944, 960, 976, 992, 1008, 1024], 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': False, 'pass_config': {'fuse_norm_quant': False, 'fuse_act_quant': False, 'fuse_attn_quant': False, 'enable_sp': False, 'fuse_gemm_comms': False, 'fuse_allreduce_rms': False, 'enable_qk_norm_rope_fusion': False, 'fuse_rope_kvcache_cat_mla': False, 'fuse_act_padding': False, 'fuse_qk_norm_rope_kvcache': False}, 'max_cudagraph_capture_size': 1024, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': False, 'static_all_moe_layers': []}, kernel_config=KernelConfig(ir_op_priority=IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['triton', 'native']), enable_flashinfer_autotune=True, enable_cutedsl_warmup=True, enable_jit_warmup=True, moe_backend='auto', sparse_indexer_topk_backend='auto', linear_backend='auto', linear_backend_per_quant=None)",
+    "(EngineCore pid=1139) INFO 11-26 14:06:45 [gpu_worker.py:441] Using V2 Model Runner",
+    "(EngineCore pid=1139) INFO 11-26 14:06:47 [cuda.py:597] Using backend AttentionBackendEnum.FLASH_ATTN for vit attention",
+    "(EngineCore pid=1139) INFO 11-26 14:06:47 [mm_encoder_attention.py:372] Using AttentionBackendEnum.FLASH_ATTN for MMEncoderAttention.",
+    "(EngineCore pid=1139) INFO 11-26 14:06:47 [qwen_gdn_linear_attn.py:176] Using FlashInfer GDN prefill kernel (requested=auto, head_k_dim=128).",
+    "(EngineCore pid=1139) INFO 11-26 14:06:47 [cuda.py:538] Using FLASHINFER attention backend out of potential backends: ['FLASHINFER', 'FLASH_ATTN', 'TRITON_ATTN', 'FLEX_ATTENTION'].",
+    "(EngineCore pid=1139) INFO 11-26 14:06:57 [topk_topp_sampler.py:78] Using FlashInfer for top-p & top-k sampling.",
+    "(EngineCore pid=1139) INFO 11-26 14:06:57 [utils.py:320] Using LBHNC KV cache layout.",
+    "(EngineCore pid=1139) WARNING 11-26 14:07:11 [kv_cache_utils.py:1556] Add 3 padding layers, may waste at most 6.25% KV cache memory",
+    "(EngineCore pid=1139) WARNING 11-26 14:07:11 [kv_cache_utils.py:2206] Speculative decoding (method=mtp) is enabled but no KV cache group could be identified as the draft model's.",
+    "(EngineCore pid=1139) INFO 11-26 14:07:11 [flashinfer.py:909] FlashInfer resolved query dtypes: prefill=torch.bfloat16, decode=torch.bfloat16, decode_backend=trtllm-gen, kv_cache_dtype=torch.bfloat16, arch=sm100",
+    "Capturing CUDA graphs (PIECEWISE):   0%|          | 0/83 [00:00<?, ?it/s](EngineCore pid=1139) WARNING 11-26 14:07:12 [flashinfer.py:723] Using TRTLLM prefill attention (auto-detected).",
+    "(EngineCore pid=1139) WARNING 11-26 14:07:31 [kv_cache_utils.py:1556] Add 3 padding layers, may waste at most 6.25% KV cache memory",
+    "(EngineCore pid=1139) WARNING 11-26 14:07:31 [kv_cache_utils.py:2206] Speculative decoding (method=mtp) is enabled but no KV cache group could be identified as the draft model's.",
+    "(EngineCore pid=1139) INFO 11-26 14:07:32 [kernel_warmup.py:438] Using FlashInfer autotune cache file: /root/.cache/vllm/flashinfer_autotune_cache/0.6.18.post1/100a/bfeb65f5372250206d1a71dde70f46749ad6f3abc64c68af9e69f564140e49d7/autotune_configs.json",
+    "(EngineCore pid=1139) WARNING 11-26 14:08:05 [torch_utils.py:275] OMP_NUM_THREADS=8 is set; leaving Torch threads at 8 for serving. Multi-threaded torch CPU ops during serving can degrade performance through spin-wait contention and cgroup CPU-quota throttling.",
+    "(EngineCore pid=1139) WARNING 11-26 14:08:06 [jit_monitor.py:141] Triton kernel JIT compilation during inference: _compute_local_logits_stats_kernel. This causes a latency spike; consider extending warmup to cover this shape/config.",
+    "(EngineCore pid=1139) WARNING 11-26 14:08:06 [jit_monitor.py:141] Triton kernel JIT compilation during inference: _rejection_kernel. This causes a latency spike; consider extending warmup to cover this shape/config.",
+    "(EngineCore pid=1139) WARNING 11-26 14:08:06 [jit_monitor.py:141] Triton kernel JIT compilation during inference: _resample_kernel. This causes a latency spike; consider extending warmup to cover this shape/config.",
+    "(EngineCore pid=1139) WARNING 11-26 14:09:19 [jit_monitor.py:141] Triton kernel JIT compilation during inference: _topk_topp_kernel. This causes a latency spike; consider extending warmup to cover this shape/config.",
+    "(EngineCore pid=1139) WARNING 11-26 14:09:19 [jit_monitor.py:141] Triton kernel JIT compilation during inference: _gumbel_sample_kernel. This causes a latency spike; consider extending warmup to cover this shape/config.",
+    "\u001b[0;36m(RustFrontend pid=1140)\u001b[0m \u001b[33mWARNING\u001b[0m \u001b[90m11-26 14:10:05\u001b[0m \u001b[90m[server/src/lib.rs:341]\u001b[0m HTTP graceful shutdown deadline elapsed; aborting server",
+    "\u001b[0;36m(RustFrontend pid=1140)\u001b[0m \u001b[33mWARNING\u001b[0m \u001b[90m11-26 14:10:05\u001b[0m \u001b[90m[state.rs:285]\u001b[0m shutdown deadline elapsed before app state became idle; skipping engine-client shutdown \u001b[3mref_count\u001b[0m\u001b[2m=\u001b[0m52",
+    "WARNING 11-26 14:10:05 [utils.py:652] [shutdown] Process manager: force killing remaining processes count=1",
+    "WARNING 11-26 14:10:05 [utils.py:657] [shutdown] Process manager: force killing remaining process EngineCore pid 1139"
+   ]
+  },
+  {
+   "spec_tokens": 4,
+   "cmd": "vllm serve Qwen/Qwen3.8-27B --host 127.0.0.1 --port 8000 --served-model-name qwen --tensor-parallel-size 1 --enable-auto-tool-choice --tool-call-parser qwen3_coder --reasoning-parser qwen3 --mm-encoder-tp-mode data --speculative-config {\"method\": \"mtp\", \"num_speculative_tokens\": 4}",
+   "results": {
+    "greedy": {
+     "params": {
+      "temperature": 0
+     },
+     "decode_tps": {
+      "min": 333.5638395735136,
+      "median": 333.707829802979,
+      "max": 333.7335527586716
+     },
+     "e2e_tps": {
+      "min": 332.4436979004195,
+      "median": 332.4670934058759,
+      "max": 332.49050839828897
+     },
+     "ttft_ms": {
+      "min": 41.03394100002333,
+      "median": 45.59286099993187,
+      "max": 45.680727999979354
+     },
+     "completion_tokens": [
+      4096,
+      4096,
+      4096
+     ],
+     "prompt_tokens": 26,
+     "finish_reasons": [
+      "length",
+      "length",
+      "length"
+     ],
+     "reasoning_chars": [
+      0,
+      0,
+      0
+     ],
+     "runs_identical_text": true,
+     "spec_metrics_delta": {
+      "vllm:spec_decode_num_drafts_total{model_name=\"qwen\",engine=\"0\"}": 2700.0,
+      "vllm:spec_decode_num_draft_tokens_total{model_name=\"qwen\",engine=\"0\"}": 10800.0,
+      "vllm:spec_decode_num_accepted_tokens_total{model_name=\"qwen\",engine=\"0\"}": 9585.0,
+      "vllm:spec_decode_num_accepted_tokens_per_pos_total{model_name=\"qwen\",engine=\"0\",position=\"2\"}": 2334.0,
+      "vllm:spec_decode_num_accepted_tokens_per_pos_total{model_name=\"qwen\",engine=\"0\",position=\"0\"}": 2640.0,
+      "vllm:spec_decode_num_accepted_tokens_per_pos_total{model_name=\"qwen\",engine=\"0\",position=\"3\"}": 2115.0,
+      "vllm:spec_decode_num_accepted_tokens_per_pos_total{model_name=\"qwen\",engine=\"0\",position=\"1\"}": 2496.0
+     },
+     "runs": [
+      {
+       "completion_tokens": 4096,
+       "prompt_tokens": 26,
+       "finish_reason": "length",
+       "ttft_s": 0.045680727999979354,
+       "decode_window_s": 12.273264003999884,
+       "decode_tps": 333.7335527586716,
+       "e2e_tps": 332.49050839828897,
+       "total_s": 12.319148656999914,
+       "content_chunks": 901,
+       "reasoning_chars": 0
+      },
+      {
+       "completion_tokens": 4096,
+       "prompt_tokens": 26,
+       "finish_reason": "length",
+       "ttft_s": 0.04559286099993187,
+       "decode_window_s": 12.27421005500014,
+       "decode_tps": 333.707829802979,
+       "e2e_tps": 332.4670934058759,
+       "total_s": 12.320016269999996,
+       "content_chunks": 901,
+       "reasoning_chars": 0
+      },
+      {
+       "completion_tokens": 4096,
+       "prompt_tokens": 26,
+       "finish_reason": "length",
+       "ttft_s": 0.04103394100002333,
+       "decode_window_s": 12.279508490000126,
+       "decode_tps": 333.5638395735136,
+       "e2e_tps": 332.4436979004195,
+       "total_s": 12.320883283000057,
+       "content_chunks": 901,
+       "reasoning_chars": 0
+      }
+     ],
+     "acceptance_rate": 0.8875
+    },
+    "sampling": {
+     "params": {
+      "temperature": 0.7,
+      "top_p": 0.8,
+      "top_k": 20,
+      "presence_penalty": 1.5
+     },
+     "decode_tps": {
+      "min": 295.10896274296755,
+      "median": 296.42837085324686,
+      "max": 311.05770049232297
+     },
+     "e2e_tps": {
+      "min": 237.7185564661164,
+      "median": 294.1588647855107,
+      "max": 309.9413468311936
+     },
+     "ttft_ms": {
+      "min": 44.57944699993277,
+      "median": 47.139802999936364,
+      "max": 3412.348040999859
+     },
+     "completion_tokens": [
+      4096,
+      4096,
+      4096
+     ],
+     "prompt_tokens": 26,
+     "finish_reasons": [
+      "length",
+      "length",
+      "length"
+     ],
+     "reasoning_chars": [
+      0,
+      0,
+      0
+     ],
+     "runs_identical_text": false,
+     "spec_metrics_delta": {
+      "vllm:spec_decode_num_drafts_total{model_name=\"qwen\",engine=\"0\"}": 2939.0,
+      "vllm:spec_decode_num_draft_tokens_total{model_name=\"qwen\",engine=\"0\"}": 11756.0,
+      "vllm:spec_decode_num_accepted_tokens_total{model_name=\"qwen\",engine=\"0\"}": 9351.0,
+      "vllm:spec_decode_num_accepted_tokens_per_pos_total{model_name=\"qwen\",engine=\"0\",position=\"2\"}": 2209.0,
+      "vllm:spec_decode_num_accepted_tokens_per_pos_total{model_name=\"qwen\",engine=\"0\",position=\"0\"}": 2706.0,
+      "vllm:spec_decode_num_accepted_tokens_per_pos_total{model_name=\"qwen\",engine=\"0\",position=\"3\"}": 1992.0,
+      "vllm:spec_decode_num_accepted_tokens_per_pos_total{model_name=\"qwen\",engine=\"0\",position=\"1\"}": 2444.0
+     },
+     "runs": [
+      {
+       "completion_tokens": 4096,
+       "prompt_tokens": 26,
+       "finish_reason": "length",
+       "ttft_s": 3.4123480409998592,
+       "decode_window_s": 13.81784067500007,
+       "decode_tps": 296.42837085324686,
+       "e2e_tps": 237.7185564661164,
+       "total_s": 17.230459669999846,
+       "content_chunks": 995,
+       "reasoning_chars": 0
+      },
+      {
+       "completion_tokens": 4096,
+       "prompt_tokens": 26,
+       "finish_reason": "length",
+       "ttft_s": 0.04457944699993277,
+       "decode_window_s": 13.87961911399998,
+       "decode_tps": 295.10896274296755,
+       "e2e_tps": 294.1588647855107,
+       "total_s": 13.924448623999979,
+       "content_chunks": 998,
+       "reasoning_chars": 0
+      },
+      {
+       "completion_tokens": 4096,
+       "prompt_tokens": 26,
+       "finish_reason": "length",
+       "ttft_s": 0.047139802999936364,
+       "decode_window_s": 13.167974923999964,
+       "decode_tps": 311.05770049232297,
+       "e2e_tps": 309.9413468311936,
+       "total_s": 13.215403629999855,
+       "content_chunks": 948,
+       "reasoning_chars": 0
+      }
+     ],
+     "acceptance_rate": 0.7954236134739707
+    }
+   },
+   "startup_s": 156.08455109596252,
+   "log_highlights": [
+    "INFO 11-26 14:10:19 [api_utils.py:286] non-default args: {'model_tag': 'Qwen/Qwen3.8-27B', 'api_server_count': 1, 'enable_auto_tool_choice': True, 'tool_call_parser': 'qwen3_coder', 'host': '127.0.0.1', 'model': 'Qwen/Qwen3.8-27B', 'served_model_name': ['qwen'], 'reasoning_parser': 'qwen3', 'mm_encoder_tp_mode': 'data', 'speculative_config': {'method': 'mtp', 'num_speculative_tokens': 4}}",
+    "INFO 11-26 14:10:19 [model.py:2030] Using max model len 262144",
+    "INFO 11-26 14:10:20 [model.py:2030] Using max model len 262144",
+    "WARNING 11-26 14:10:20 [speculative.py:1361] Enabling num_speculative_tokens > 1 will run multiple times of forward on same MTP layer,which may result in lower acceptance rate",
+    "INFO 11-26 14:10:20 [utils.py:409] Launching Rust frontend: /usr/local/lib/python3.12/site-packages/vllm/vllm-rs frontend --listen-fd 14 --input-address ipc:///tmp/b90465c8-2d39-420c-b80b-0515e8b341e3 --output-address ipc:///tmp/be5a32ff-472b-4fdf-a35c-20b45f00c97e --engine-start-index 0 --engine-count 1 --data-parallel-size 1 --args-json {\"enable_auto_tool_choice\": true, \"engine_ready_timeout_secs\": 600, \"host\": \"127.0.0.1\", \"http_timeout_keep_alive\": 5, \"mm_encoder_tp_mode\": \"data\", \"model\": \"Qwen/Qwen3.8-27B\", \"model_tag\": \"Qwen/Qwen3.8-27B\", \"reasoning_parser\": \"qwen3\", \"served_model_name\": [\"qwen\"], \"speculative_config\": {\"method\": \"mtp\", \"num_speculative_tokens\": 4}, \"structured_outputs_config\": {\"backend\": \"auto\", \"disable_additional_properties\": false, \"disable_any_whitespace\": false, \"enable_in_reasoning\": false, \"reasoning_parser\": \"qwen3\", \"reasoning_parser_plugin\": \"\"}, \"tool_call_parser\": \"qwen3_coder\"}",
+    "\u001b[0;36m(RustFrontend pid=1457)\u001b[0m \u001b[33mWARNING\u001b[0m \u001b[90m11-26 14:10:20\u001b[0m \u001b[90m[unsupported.rs:67]\u001b[0m argument 'structured_outputs_config' currently has no effect in Rust frontend, ignoring",
+    "\u001b[0;36m(RustFrontend pid=1457)\u001b[0m \u001b[33mWARNING\u001b[0m \u001b[90m11-26 14:10:20\u001b[0m \u001b[90m[unsupported.rs:67]\u001b[0m argument 'enable_auto_tool_choice' currently has no effect in Rust frontend, ignoring",
+    "(EngineCore pid=1456) INFO 11-26 14:10:27 [core.py:123] Initializing a V1 LLM engine (v0.30.0) with config: model='/__modal/volumes/vo-HfwSaSaoe22EjBJ8NcHXGI/hub/models--Qwen--Qwen3.8-27B/snapshots/37561816e66b5b9153b1b64c10968c18c1e6f4a0', speculative_config=SpeculativeConfig(method='mtp', model='/__modal/volumes/vo-HfwSaSaoe22EjBJ8NcHXGI/hub/models--Qwen--Qwen3.8-27B/snapshots/37561816e66b5b9153b1b64c10968c18c1e6f4a0', num_spec_tokens=4), tokenizer='/__modal/volumes/vo-HfwSaSaoe22EjBJ8NcHXGI/hub/models--Qwen--Qwen3.8-27B/snapshots/37561816e66b5b9153b1b64c10968c18c1e6f4a0', skip_tokenizer_init=False, tokenizer_mode=auto, revision=None, tokenizer_revision=None, trust_remote_code=False, dtype=torch.bfloat16, max_seq_len=262144, download_dir=None, load_format=auto, tensor_parallel_size=1, pipeline_parallel_size=1, data_parallel_size=1, decode_context_parallel_size=1, dcp_comm_backend=ag_rs, disable_custom_all_reduce=False, quantization=None, quantization_config=None, enforce_eager=False, enable_return_routed_experts=False, kv_cache_dtype=auto, device_config=cuda, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser='qwen3', reasoning_parser_plugin='', enable_in_reasoning=False), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None, per_request_spec_decode_metrics='none', kv_cache_metrics=False, kv_cache_metrics_sample=0.01, cudagraph_metrics=False, enable_layerwise_nvtx_tracing=False, enable_mfu_metrics=False, enable_mm_processor_stats=False, enable_logging_iteration_details=False, jit_monitor_mode='warn', jit_monitor_verbose=False), seed=0, served_model_name=qwen, enable_prefix_caching=True, enable_chunked_prefill=True, pooler_config=None, compilation_config={'mode': <CompilationMode.VLLM_COMPILE: 3>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': ['none'], 'ir_enable_torch_wrap': True, 'splitting_ops': ['vllm::unified_attention_with_output', 'vllm::unified_mla_attention_with_output', 'vllm::mamba_mixer2', 'vllm::mamba_mixer', 'vllm::short_conv', 'vllm::qwen4_exp_ple_short_conv', 'vllm::qwen4_exp_qsa_with_output', 'vllm::linear_attention', 'vllm::qwen_gdn_attention_core', 'vllm::qwen_gdn_attention_core_fused_norm_packed', 'vllm::gdn_attention_core_xpu', 'vllm::olmo_hybrid_gdn_full_forward', 'vllm::sparse_attn_indexer', 'vllm::rocm_aiter_sparse_attn_indexer', 'vllm::deepseek_v4_attention', 'vllm::hpc_rope_norm_forward', 'vllm::unified_kv_cache_update', 'vllm::unified_mla_kv_cache_update'], 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'compile_sizes': [], 'compile_ranges_endpoints': [16384], 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.FULL_AND_PIECEWISE: (2, 1)>, 'cudagraph_num_of_warmups': 1, 'cudagraph_capture_sizes': [1, 2, 4, 5, 8, 10, 16, 20, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96, 104, 112, 120, 128, 136, 144, 152, 160, 168, 176, 184, 192, 200, 208, 216, 224, 232, 240, 248, 256, 272, 280, 288, 304, 320, 336, 352, 360, 368, 384, 400, 416, 432, 440, 448, 464, 480, 496, 512, 520, 528, 544, 560, 576, 592, 600, 608, 624, 640, 656, 672, 680, 688, 704, 720, 736, 752, 760, 768, 784, 800, 816, 832, 840, 848, 864, 880, 896, 912, 920, 928, 944, 960, 976, 992, 1000, 1008, 1024], 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': False, 'pass_config': {'fuse_norm_quant': False, 'fuse_act_quant': False, 'fuse_attn_quant': False, 'enable_sp': False, 'fuse_gemm_comms': False, 'fuse_allreduce_rms': False, 'enable_qk_norm_rope_fusion': False, 'fuse_rope_kvcache_cat_mla': False, 'fuse_act_padding': False, 'fuse_qk_norm_rope_kvcache': False}, 'max_cudagraph_capture_size': 1024, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': False, 'static_all_moe_layers': []}, kernel_config=KernelConfig(ir_op_priority=IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['triton', 'native']), enable_flashinfer_autotune=True, enable_cutedsl_warmup=True, enable_jit_warmup=True, moe_backend='auto', sparse_indexer_topk_backend='auto', linear_backend='auto', linear_backend_per_quant=None)",
+    "(EngineCore pid=1456) INFO 11-26 14:10:28 [gpu_worker.py:441] Using V2 Model Runner",
+    "(EngineCore pid=1456) INFO 11-26 14:10:30 [cuda.py:597] Using backend AttentionBackendEnum.FLASH_ATTN for vit attention",
+    "(EngineCore pid=1456) INFO 11-26 14:10:30 [mm_encoder_attention.py:372] Using AttentionBackendEnum.FLASH_ATTN for MMEncoderAttention.",
+    "(EngineCore pid=1456) INFO 11-26 14:10:30 [qwen_gdn_linear_attn.py:176] Using FlashInfer GDN prefill kernel (requested=auto, head_k_dim=128).",
+    "(EngineCore pid=1456) INFO 11-26 14:10:31 [cuda.py:538] Using FLASHINFER attention backend out of potential backends: ['FLASHINFER', 'FLASH_ATTN', 'TRITON_ATTN', 'FLEX_ATTENTION'].",
+    "(EngineCore pid=1456) INFO 11-26 14:10:42 [topk_topp_sampler.py:78] Using FlashInfer for top-p & top-k sampling.",
+    "(EngineCore pid=1456) INFO 11-26 14:10:42 [utils.py:320] Using LBHNC KV cache layout.",
+    "(EngineCore pid=1456) INFO 11-26 14:10:55 [backends.py:1094] Using cache directory: /root/.cache/vllm/torch_compile_cache/767fe52a28/rank_0_0/backbone for vLLM's torch.compile",
+    "(EngineCore pid=1456) INFO 11-26 14:11:18 [backends.py:1094] Using cache directory: /root/.cache/vllm/torch_compile_cache/767fe52a28/rank_0_0/eagle_head for vLLM's torch.compile",
+    "(EngineCore pid=1456) WARNING 11-26 14:11:24 [kv_cache_utils.py:1556] Add 3 padding layers, may waste at most 6.25% KV cache memory",
+    "(EngineCore pid=1456) WARNING 11-26 14:11:24 [kv_cache_utils.py:2206] Speculative decoding (method=mtp) is enabled but no KV cache group could be identified as the draft model's.",
+    "(EngineCore pid=1456) INFO 11-26 14:11:24 [flashinfer.py:909] FlashInfer resolved query dtypes: prefill=torch.bfloat16, decode=torch.bfloat16, decode_backend=trtllm-gen, kv_cache_dtype=torch.bfloat16, arch=sm100",
+    "Capturing CUDA graphs (PIECEWISE):   0%|          | 0/96 [00:00<?, ?it/s](EngineCore pid=1456) WARNING 11-26 14:11:24 [flashinfer.py:723] Using TRTLLM prefill attention (auto-detected).",
+    "(EngineCore pid=1456) WARNING 11-26 14:11:54 [kv_cache_utils.py:1556] Add 3 padding layers, may waste at most 6.25% KV cache memory",
+    "(EngineCore pid=1456) WARNING 11-26 14:11:54 [kv_cache_utils.py:2206] Speculative decoding (method=mtp) is enabled but no KV cache group could be identified as the draft model's.",
+    "(EngineCore pid=1456) INFO 11-26 14:11:56 [kernel_warmup.py:438] Using FlashInfer autotune cache file: /root/.cache/vllm/flashinfer_autotune_cache/0.6.18.post1/100a/84150955b382beb5634cd72e80ea25b14f527eaa8cb5b73c40827437c0020783/autotune_configs.json",
+    "(EngineCore pid=1456) WARNING 11-26 14:12:48 [torch_utils.py:275] OMP_NUM_THREADS=8 is set; leaving Torch threads at 8 for serving. Multi-threaded torch CPU ops during serving can degrade performance through spin-wait contention and cgroup CPU-quota throttling.",
+    "(EngineCore pid=1456) WARNING 11-26 14:12:49 [jit_monitor.py:141] Triton kernel JIT compilation during inference: _compute_local_logits_stats_kernel. This causes a latency spike; consider extending warmup to cover this shape/config.",
+    "(EngineCore pid=1456) WARNING 11-26 14:12:49 [jit_monitor.py:141] Triton kernel JIT compilation during inference: _rejection_kernel. This causes a latency spike; consider extending warmup to cover this shape/config.",
+    "(EngineCore pid=1456) WARNING 11-26 14:12:49 [jit_monitor.py:141] Triton kernel JIT compilation during inference: _resample_kernel. This causes a latency spike; consider extending warmup to cover this shape/config.",
+    "(EngineCore pid=1456) WARNING 11-26 14:13:54 [jit_monitor.py:141] Triton kernel JIT compilation during inference: _topk_topp_kernel. This causes a latency spike; consider extending warmup to cover this shape/config.",
+    "(EngineCore pid=1456) WARNING 11-26 14:13:54 [jit_monitor.py:141] Triton kernel JIT compilation during inference: _topp_sb_stats_kernel. This causes a latency spike; consider extending warmup to cover this shape/config.",
+    "(EngineCore pid=1456) WARNING 11-26 14:13:54 [jit_monitor.py:141] Triton kernel JIT compilation during inference: _topp_sb_step_kernel. This causes a latency spike; consider extending warmup to cover this shape/config.",
+    "(EngineCore pid=1456) WARNING 11-26 14:13:55 [jit_monitor.py:141] Triton kernel JIT compilation during inference: _topp_sb_mask_kernel. This causes a latency spike; consider extending warmup to cover this shape/config.",
+    "(EngineCore pid=1456) WARNING 11-26 14:13:55 [jit_monitor.py:141] Triton kernel JIT compilation during inference: _gumbel_sample_kernel. This causes a latency spike; consider extending warmup to cover this shape/config.",
+    "\u001b[0;36m(RustFrontend pid=1457)\u001b[0m \u001b[33mWARNING\u001b[0m \u001b[90m11-26 14:14:36\u001b[0m \u001b[90m[server/src/lib.rs:341]\u001b[0m HTTP graceful shutdown deadline elapsed; aborting server",
+    "WARNING 11-26 14:14:36 [utils.py:652] [shutdown] Process manager: force killing remaining processes count=1",
+    "WARNING 11-26 14:14:36 [utils.py:657] [shutdown] Process manager: force killing remaining process EngineCore pid 1456"
+   ]
+  }
+ ]
+}

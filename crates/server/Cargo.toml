@@ -5,3 +5,10 @@ version.workspace = true
 license.workspace = true
 
 [dependencies]
+anyhow.workspace = true
+serde_json.workspace = true
+quf-engine = { path = "../engine" }
+
+[[bin]]
+name = "quf-server"
+path = "src/main.rs"

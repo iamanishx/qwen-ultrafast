@@ -4,6 +4,7 @@
     modal run modal/app.py::test                   # correctness vs Hugging Face on a B200
     modal run modal/app.py::bench                  # tetris prompt, decode speed on a B200
     modal run modal/app.py::bench --args "--drafts 4 --temperature 0.7 --top-p 0.8"
+    modal run modal/app.py::serve_bench            # the HTTP server, measured like baseline/
     modal run modal/app.py::shell --cmd "nvidia-smi"
 
 Weights come from the `qwen38-hf-cache` volume (fill it with modal/download.py). Build
@@ -148,3 +149,12 @@ def shell(cmd: str = "nvidia-smi", build_first: bool = False):
     if "{FP8_DIR}" in cmd:
         cmd = cmd.replace("{FP8_DIR}", model_dir(MODEL + "-FP8"))
     sh(cmd)
+
+
+@app.function(**GPU)
+def serve_bench(out: str = "/cache/quf_results"):
+    """Start the OpenAI-compatible server for the bf16 and FP8 checkpoints and measure the
+    tetris prompt over HTTP (greedy and sampling), the way baseline/ measures vLLM and SGLang."""
+    cargo_build()
+    sh(f"bash tools/serve_bench.sh /build/target/release/quf-server {model_dir()} {model_dir(MODEL + '-FP8')} {out}")
+    weights.commit()

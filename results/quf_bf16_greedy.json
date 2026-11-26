@@ -1,0 +1,30 @@
+{
+ "label": "bf16",
+ "sampling": false,
+ "runs": [
+  {
+   "completion_tokens": 4096,
+   "finish_reason": "length",
+   "ttft_ms": 63.11462200000051,
+   "decode_tok_s": 396.07414889172605,
+   "e2e_tok_s": 393.61716774008147,
+   "chars": 11203
+  },
+  {
+   "completion_tokens": 4096,
+   "finish_reason": "length",
+   "ttft_ms": 64.00420700000353,
+   "decode_tok_s": 396.10857995171204,
+   "e2e_tok_s": 393.6192138238637,
+   "chars": 11203
+  },
+  {
+   "completion_tokens": 4096,
+   "finish_reason": "length",
+   "ttft_ms": 63.87131999998985,
+   "decode_tok_s": 395.86600299229974,
+   "e2e_tok_s": 393.3796601506434,
+   "chars": 11203
+  }
+ ]
+}

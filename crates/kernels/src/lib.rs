@@ -32,6 +32,7 @@ pub struct Kernels {
     pub attn_soft: Func,
     pub attn_mix: Func,
     pub topk: Func,
+    pub topk_cand: Func,
 }
 
 impl Kernels {
@@ -76,6 +77,7 @@ impl Kernels {
             attn_soft: model.function("attn_soft", 0)?,
             attn_mix: model.function("attn_mix", MAX_SMEM)?,
             topk: model.function("topk", 0)?,
+            topk_cand: model.function("topk_cand", 0)?,
             modules: vec![gemm, model],
         })
     }
